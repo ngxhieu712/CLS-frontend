@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
-@theme {
+/* `dark:` utilities follow the theme toggle (.dark class), not the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* `inline` makes utilities reference var(--background) etc. directly, so a
+   nested `.dark` wrapper (PublicLayout) actually re-themes its subtree. */
+@theme inline {
   --radius-sm: calc(var(--radius-lg) - 4px);
   --radius-md: calc(var(--radius-lg) - 2px);
   --radius-lg: 0.8rem;
@@ -90,6 +95,29 @@
 
 * {
   border-color: var(--color-border);
+}
+
+/*
+ * Light-theme readability. Many pages use the bright 300/400 accent shades
+ * that were picked for dark backgrounds; on white they fall to ~1.5–2:1
+ * contrast. Outside any `.dark` subtree, map them to the darker 700 shades.
+ * `text-primary` (amber) gets the same treatment — buttons keep `bg-primary`.
+ */
+@layer utilities {
+  :root:not(.dark) :not(.dark *) {
+    &.text-primary { color: hsl(32 95% 32%); }
+    &.text-amber-300, &.text-amber-400, &.text-amber-500 { color: var(--color-amber-700); }
+    &.text-yellow-300, &.text-yellow-400 { color: var(--color-yellow-700); }
+    &.text-orange-300, &.text-orange-400 { color: var(--color-orange-700); }
+    &.text-emerald-300, &.text-emerald-400 { color: var(--color-emerald-700); }
+    &.text-green-300, &.text-green-400 { color: var(--color-green-700); }
+    &.text-red-300, &.text-red-400 { color: var(--color-red-700); }
+    &.text-rose-300, &.text-rose-400 { color: var(--color-rose-700); }
+    &.text-blue-300, &.text-blue-400 { color: var(--color-blue-700); }
+    &.text-sky-300, &.text-sky-400 { color: var(--color-sky-700); }
+    &.text-cyan-300, &.text-cyan-400 { color: var(--color-cyan-700); }
+    &.text-violet-300, &.text-violet-400 { color: var(--color-violet-700); }
+  }
 }
 
 body {

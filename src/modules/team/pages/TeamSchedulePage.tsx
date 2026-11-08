@@ -21,8 +21,8 @@ export const TeamSchedulePage = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-white">Lịch &amp; Kết quả của đội</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <h1 className="text-2xl font-extrabold text-foreground">Lịch &amp; Kết quả của đội</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           {isApproved
             ? 'Lịch thi đấu sẽ được cập nhật khi giải đấu bắt đầu'
             : 'Lịch thi đấu chỉ hiển thị sau khi hồ sơ được duyệt'}

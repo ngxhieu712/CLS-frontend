@@ -47,20 +47,20 @@ export const RecordingManagerPage = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-white">Quản lý bản ghi</h1>
-        <p className="mt-1 text-sm text-zinc-500">Upload highlight & dán link YouTube cho các trận đã có kết quả</p>
+        <h1 className="text-2xl font-extrabold text-foreground">Quản lý bản ghi</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Upload highlight & dán link YouTube cho các trận đã có kết quả</p>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: 'Chưa có', count: counts.none, color: 'text-zinc-400' },
+          { label: 'Chưa có', count: counts.none, color: 'text-muted-foreground' },
           { label: 'Đang biên tập', count: counts.editing, color: 'text-blue-400' },
           { label: 'Đã đăng', count: counts.published, color: 'text-emerald-400' },
         ].map(s => (
           <div key={s.label} className="rounded-xl border border-border bg-card p-4 text-center">
             <p className={`text-2xl font-black ${s.color}`}>{s.count}</p>
-            <p className="text-xs text-zinc-500">{s.label}</p>
+            <p className="text-xs text-muted-foreground">{s.label}</p>
           </div>
         ))}
       </div>
@@ -74,7 +74,7 @@ export const RecordingManagerPage = () => {
             className={`whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
               filter === t.value
                 ? 'border-amber-500/50 bg-amber-500/15 text-amber-400'
-                : 'border-border bg-muted/30 text-zinc-400 hover:text-white'
+                : 'border-border bg-muted/30 text-muted-foreground hover:text-foreground'
             }`}
           >
             {t.label}
@@ -93,13 +93,13 @@ export const RecordingManagerPage = () => {
               <div className="flex items-center justify-between gap-4 px-4 py-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-xs text-zinc-500">{m.round} · {m.format}</span>
+                    <span className="text-xs text-muted-foreground">{m.round} · {m.format}</span>
                     <RecordingStatusBadge status={status} />
                   </div>
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="font-medium text-white">{m.teamA?.name ?? 'TBD'}</span>
+                    <span className="font-medium text-foreground">{m.teamA?.name ?? 'TBD'}</span>
                     <span className="font-black text-amber-400">{m.scoreA} : {m.scoreB}</span>
-                    <span className="font-medium text-white">{m.teamB?.name ?? 'TBD'}</span>
+                    <span className="font-medium text-foreground">{m.teamB?.name ?? 'TBD'}</span>
                   </div>
                 </div>
 
@@ -116,7 +116,7 @@ export const RecordingManagerPage = () => {
                     onClick={() => { setEditing(isEditing ? null : m._id); setHlLink(''); setYtLink(''); }}
                     className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
                       isEditing
-                        ? 'border-border bg-muted/50 text-zinc-400'
+                        ? 'border-border bg-muted/50 text-muted-foreground'
                         : 'border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20'
                     }`}
                   >
@@ -129,7 +129,7 @@ export const RecordingManagerPage = () => {
               {isEditing && (
                 <div className="border-t border-border bg-background px-4 py-4 space-y-3">
                   <div>
-                    <label className="mb-1 block text-xs text-zinc-500 flex items-center gap-1.5">
+                    <label className="mb-1 block text-xs text-muted-foreground flex items-center gap-1.5">
                       <Play className="size-3" /> Link Cloudinary — Highlight (~2 phút)
                     </label>
                     <input
@@ -137,12 +137,12 @@ export const RecordingManagerPage = () => {
                       value={hlLink}
                       onChange={e => setHlLink(e.target.value)}
                       placeholder="https://res.cloudinary.com/..."
-                      className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-white placeholder-zinc-600 focus:border-amber-500/50 focus:outline-none"
+                      className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500/50 focus:outline-none"
                     />
-                    <p className="mt-1 text-xs text-zinc-600">720p, tối đa 100MB (Cloudinary free tier)</p>
+                    <p className="mt-1 text-xs text-muted-foreground">720p, tối đa 100MB (Cloudinary free tier)</p>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-zinc-500 flex items-center gap-1.5">
+                    <label className="mb-1 block text-xs text-muted-foreground flex items-center gap-1.5">
                       <Link2 className="size-3" /> Link YouTube — Full trận
                     </label>
                     <input
@@ -150,7 +150,7 @@ export const RecordingManagerPage = () => {
                       value={ytLink}
                       onChange={e => setYtLink(e.target.value)}
                       placeholder="https://youtube.com/watch?v=..."
-                      className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-white placeholder-zinc-600 focus:border-amber-500/50 focus:outline-none"
+                      className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500/50 focus:outline-none"
                     />
                   </div>
                   <div className="flex gap-2">
@@ -160,7 +160,7 @@ export const RecordingManagerPage = () => {
                     >
                       <Eye className="size-4" /> Lưu & Xem trước
                     </button>
-                    <button onClick={() => setEditing(null)} className="rounded-lg border border-border px-4 py-2 text-sm text-zinc-400 cursor-pointer">
+                    <button onClick={() => setEditing(null)} className="rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground cursor-pointer">
                       Huỷ
                     </button>
                   </div>
@@ -171,7 +171,7 @@ export const RecordingManagerPage = () => {
         })}
 
         {filtered.length === 0 && (
-          <p className="py-12 text-center text-zinc-600">Không có trận nào trong danh mục này</p>
+          <p className="py-12 text-center text-muted-foreground">Không có trận nào trong danh mục này</p>
         )}
       </div>
     </div>

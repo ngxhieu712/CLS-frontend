@@ -14,7 +14,7 @@ function MatchTeamLogo({ name, tag, logoUrl }: { name: string; tag: string; logo
     >
       {logoUrl && !err
         ? <img src={logoUrl} alt={name} className="w-full h-full object-cover" onError={() => setErr(true)} />
-        : <span className="text-2xl font-extrabold text-slate-600">{tag.slice(0, 3)}</span>
+        : <span className="text-2xl font-extrabold text-slate-400">{tag.slice(0, 3)}</span>
       }
     </div>
   );
@@ -26,7 +26,7 @@ export const MatchDetailPage = () => {
 
   if (!match) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 text-slate-600">
+      <div className="flex flex-col items-center justify-center py-24 text-slate-400">
         <AlertCircle className="mb-3 size-12 opacity-40" />
         <p className="font-medium text-slate-400">Không tìm thấy trận đấu</p>
         <Link to="/schedule" className="mt-4 text-sm text-amber-400 hover:underline">← Quay lại lịch đấu</Link>
@@ -59,7 +59,7 @@ export const MatchDetailPage = () => {
         <div className="mb-6 flex items-center justify-between gap-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{match.round}</p>
-            <p className="mt-0.5 text-xs text-slate-600">{match.format}</p>
+            <p className="mt-0.5 text-xs text-slate-400">{match.format}</p>
           </div>
           <MatchStatusBadge status={match.status} />
         </div>
@@ -73,14 +73,14 @@ export const MatchDetailPage = () => {
               <p className={`text-lg font-extrabold ${match.winnerId === match.teamA?._id ? 'text-amber-400' : 'text-white'}`}>
                 {match.teamA?.name ?? 'TBD'}
               </p>
-              <p className="text-xs text-slate-600">{match.teamA?.tag}</p>
+              <p className="text-xs text-slate-400">{match.teamA?.tag}</p>
             </div>
           </div>
 
           {/* Score */}
           <div className="flex flex-col items-center gap-2">
             {match.status === 'scheduled' ? (
-              <span className="text-2xl font-bold text-slate-600">VS</span>
+              <span className="text-2xl font-bold text-slate-400">VS</span>
             ) : (
               <div className="flex items-center gap-3">
                 <span className={`text-4xl font-black tabular-nums ${match.winnerId === match.teamA?._id ? 'text-amber-400' : 'text-white'}`}>
@@ -111,7 +111,7 @@ export const MatchDetailPage = () => {
               <p className={`text-lg font-extrabold ${match.winnerId === match.teamB?._id ? 'text-amber-400' : 'text-white'}`}>
                 {match.teamB?.name ?? 'TBD'}
               </p>
-              <p className="text-xs text-slate-600">{match.teamB?.tag}</p>
+              <p className="text-xs text-slate-400">{match.teamB?.tag}</p>
             </div>
           </div>
         </div>

@@ -51,14 +51,14 @@ export const DrawPage = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-white">Chia bảng &amp; Bốc thăm</h1>
-          <p className="mt-1 text-sm text-zinc-500">Kéo thả đội giữa các bảng, hoặc bốc thăm ngẫu nhiên</p>
+          <h1 className="text-2xl font-extrabold text-foreground">Chia bảng &amp; Bốc thăm</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Kéo thả đội giữa các bảng, hoặc bốc thăm ngẫu nhiên</p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={shuffle}
             disabled={confirmed}
-            className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-zinc-300 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <Shuffle className="size-4" /> Bốc thăm ngẫu nhiên
           </button>
@@ -108,11 +108,11 @@ export const DrawPage = () => {
                     className={`flex items-center gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5 ${!confirmed ? 'cursor-grab active:cursor-grabbing' : ''} hover:bg-muted/60 transition-colors`}
                   >
                     <TeamAvatar name={t.name} tag={t.tag} logoUrl={t.logoUrl} size="sm" />
-                    <span className="text-sm font-medium text-white">{t.name}</span>
+                    <span className="text-sm font-medium text-foreground">{t.name}</span>
                   </div>
                 ))}
                 {teams.length < 4 && (
-                  <div className={`rounded-lg border-2 border-dashed px-3 py-3 text-center text-xs text-zinc-600 ${isOver ? 'border-amber-500/40' : 'border-border'}`}>
+                  <div className={`rounded-lg border-2 border-dashed px-3 py-3 text-center text-xs text-muted-foreground ${isOver ? 'border-amber-500/40' : 'border-border'}`}>
                     Thả đội vào đây
                   </div>
                 )}

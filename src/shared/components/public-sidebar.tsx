@@ -50,7 +50,7 @@ export const PublicSidebar = () => {
       <SidePanel title="BẢNG XẾP HẠNG TỔNG VÒNG BẢNG">
         {/* Col headers */}
         <div className="grid px-1 pb-2 text-[9px] font-bold uppercase tracking-wider"
-          style={{ gridTemplateColumns: '2rem 1fr 2.5rem 2.5rem 3rem', color: '#334155', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          style={{ gridTemplateColumns: '2rem 1fr 2.5rem 2.5rem 3rem', color: '#64748b', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
           <span>HẠNG</span><span>ĐỘI</span>
           <span className="text-center">T</span>
           <span className="text-center">B</span>
@@ -61,7 +61,7 @@ export const PublicSidebar = () => {
             <div key={row.teamId}
               className="grid items-center px-1 py-1.5 rounded transition-colors hover:bg-white/[0.03]"
               style={{ gridTemplateColumns: '2rem 1fr 2.5rem 2.5rem 3rem' }}>
-              <span className="text-[10px] font-extrabold" style={{ color: i < 2 ? '#f59e0b' : '#475569' }}>
+              <span className="text-[10px] font-extrabold" style={{ color: i < 2 ? '#f59e0b' : '#94a3b8' }}>
                 {row.groupName.replace('Bảng ', '')}{row.rank}
               </span>
               <div className="flex items-center gap-1.5 min-w-0">
@@ -72,7 +72,7 @@ export const PublicSidebar = () => {
               </div>
               <span className="text-center text-[11px] text-emerald-400 tabular-nums">{row.wins}</span>
               <span className="text-center text-[11px] text-red-400/60 tabular-nums">{row.losses}</span>
-              <span className="text-right text-[11px] font-bold tabular-nums" style={{ color: row.advance ? '#f59e0b' : '#334155' }}>
+              <span className="text-right text-[11px] font-bold tabular-nums" style={{ color: row.advance ? '#f59e0b' : '#64748b' }}>
                 {row.points}
               </span>
             </div>
@@ -84,20 +84,20 @@ export const PublicSidebar = () => {
       <SidePanel title="KẾT QUẢ GẦN ĐÂY" accent="#22d3ee">
         {/* Col headers */}
         <div className="grid px-1 pb-2 text-[9px] font-bold uppercase tracking-wider"
-          style={{ gridTemplateColumns: '2.5rem 1fr 3.5rem 3rem', color: '#334155', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          style={{ gridTemplateColumns: '2.5rem 1fr 3.5rem 3rem', color: '#64748b', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
           <span>ID</span><span>ĐỘI</span>
           <span className="text-center">SCORE</span>
           <span className="text-right">DATE</span>
         </div>
         <div className="mt-1 space-y-0">
           {recentResults.length === 0 && (
-            <p className="py-3 text-center text-[11px] text-slate-600">Chưa có kết quả</p>
+            <p className="py-3 text-center text-[11px] text-slate-400">Chưa có kết quả</p>
           )}
           {recentResults.map(m => (
             <Link key={m._id} to={`/matches/${m._id}`}
               className="grid items-center px-1 py-1.5 rounded transition-colors hover:bg-white/[0.04]"
               style={{ gridTemplateColumns: '2.5rem 1fr 3.5rem 3rem' }}>
-              <span className="text-[9px] text-slate-700 tabular-nums">#{m._id.slice(-5)}</span>
+              <span className="text-[9px] text-slate-500 tabular-nums">#{m._id.slice(-5)}</span>
               <div className="flex items-center gap-1 min-w-0">
                 <SidebarLogo name={m.teamA?.name ?? ''} tag={m.teamA?.tag ?? '?'} logoUrl={m.teamA?.logoUrl} size={18} />
                 <span className="text-[10px] text-slate-400 truncate">{m.teamA?.name ?? 'TBD'}</span>
@@ -109,7 +109,7 @@ export const PublicSidebar = () => {
                 </span>
                 <SidebarLogo name={m.teamB?.name ?? ''} tag={m.teamB?.tag ?? '?'} logoUrl={m.teamB?.logoUrl} size={14} />
               </div>
-              <span className="text-right text-[9px] text-slate-700 tabular-nums">
+              <span className="text-right text-[9px] text-slate-500 tabular-nums">
                 {new Date(m.scheduledAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })}
               </span>
             </Link>
@@ -133,7 +133,7 @@ export const PublicSidebar = () => {
                 { label: 'Objective', val: '--' },
               ].map(({ label, val }) => (
                 <div key={label} className="flex justify-between text-[9px] py-0.5">
-                  <span className="text-slate-600">{label}</span>
+                  <span className="text-slate-400">{label}</span>
                   <span className="text-slate-400 tabular-nums font-medium">{val}</span>
                 </div>
               ))}

@@ -55,7 +55,7 @@ export const MatchCard = ({ match, compact = false, className }: MatchCardProps)
     >
       {/* Header row */}
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="truncate text-[10px] text-slate-600">{match.round} · {match.format}</span>
+        <span className="truncate text-[10px] text-slate-400">{match.round} · {match.format}</span>
         {/* Status badge */}
         <span
           className="shrink-0 flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold"
@@ -98,7 +98,7 @@ export const MatchCard = ({ match, compact = false, className }: MatchCardProps)
               >
                 {match.scoreA ?? 0}
               </span>
-              <span className="text-slate-700 text-sm mx-0.5">:</span>
+              <span className="text-slate-500 text-sm mx-0.5">:</span>
               <span
                 className="text-xl font-extrabold tabular-nums w-6 text-center"
                 style={{ color: match.winnerId === match.teamB?._id ? 'var(--es-cyan)' : '#e2e8f0' }}
@@ -133,7 +133,7 @@ export const MatchCard = ({ match, compact = false, className }: MatchCardProps)
       {/* Footer */}
       {!compact && (
         <div
-          className="mt-3 flex items-center gap-3 pt-2.5 text-[10px] text-slate-600"
+          className="mt-3 flex items-center gap-3 pt-2.5 text-[10px] text-slate-400"
           style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}
         >
           <span className="flex items-center gap-1">

@@ -24,10 +24,10 @@ export const TeamsPage = () => {
             <h1 className="text-lg font-extrabold tracking-wide uppercase text-white">
               DANH SÁCH ĐỘI TUYỂN (TEAMS LIST)
             </h1>
-            <p className="mt-0.5 text-xs text-slate-600">{MOCK_TEAMS.length} đội · {MOCK_GROUPS.length} bảng</p>
+            <p className="mt-0.5 text-xs text-slate-400">{MOCK_TEAMS.length} đội · {MOCK_GROUPS.length} bảng</p>
           </div>
           <div className="relative w-44 shrink-0">
-            <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-600" />
+            <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
             <input
               type="search" placeholder="Tìm đội..."
               value={search} onChange={e => setSearch(e.target.value)}
@@ -66,7 +66,7 @@ export const TeamsPage = () => {
         {filtered.length === 0 && (
           <div className="py-20 text-center">
             <Users className="mx-auto mb-3 size-12 opacity-10 text-amber-400" />
-            <p className="text-sm text-slate-600">Không tìm thấy đội nào</p>
+            <p className="text-sm text-slate-400">Không tìm thấy đội nào</p>
           </div>
         )}
       </div>
@@ -84,7 +84,7 @@ export const TeamDetailPage = () => {
   const teamMatches = MOCK_MATCHES.filter(m => m.teamA?._id === id || m.teamB?._id === id);
 
   if (!team) return (
-    <div className="py-24 text-center text-slate-600">
+    <div className="py-24 text-center text-slate-400">
       <p>Không tìm thấy đội</p>
       <Link to="/teams" className="mt-2 inline-block text-sm text-amber-400 hover:underline">← Danh sách đội</Link>
     </div>
@@ -123,7 +123,7 @@ export const TeamDetailPage = () => {
           <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-white">
             <Users className="size-4 text-amber-400" /> Danh sách tuyển thủ
           </h2>
-          <p className="text-sm text-slate-600 italic">Dữ liệu tuyển thủ sẽ hiển thị sau khi quản lý đội hoàn thiện hồ sơ.</p>
+          <p className="text-sm text-slate-400 italic">Dữ liệu tuyển thủ sẽ hiển thị sau khi quản lý đội hoàn thiện hồ sơ.</p>
         </div>
 
         <div className="space-y-3">
@@ -131,7 +131,7 @@ export const TeamDetailPage = () => {
             <Trophy className="size-4 text-amber-400" /> Lịch sử trận ({teamMatches.length})
           </h2>
           {teamMatches.map(m => <MatchCard key={m._id} match={m} />)}
-          {teamMatches.length === 0 && <p className="py-6 text-center text-sm text-slate-600">Chưa có trận đấu</p>}
+          {teamMatches.length === 0 && <p className="py-6 text-center text-sm text-slate-400">Chưa có trận đấu</p>}
         </div>
       </div>
       <PublicSidebar />

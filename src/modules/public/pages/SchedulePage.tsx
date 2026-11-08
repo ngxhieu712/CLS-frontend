@@ -68,11 +68,11 @@ function MatchRow({ match }: { match: Match }) {
         ) : (
           <div className="flex items-center gap-1.5">
             <span className="text-xl font-extrabold tabular-nums" style={{ color: match.winnerId === match.teamA?._id ? '#f59e0b' : '#e2e8f0' }}>{match.scoreA ?? 0}</span>
-            <span className="text-slate-600">:</span>
+            <span className="text-slate-400">:</span>
             <span className="text-xl font-extrabold tabular-nums" style={{ color: match.winnerId === match.teamB?._id ? '#f59e0b' : '#e2e8f0' }}>{match.scoreB ?? 0}</span>
           </div>
         )}
-        <div className="text-[9px] text-slate-600 mt-1">{match.format}</div>
+        <div className="text-[9px] text-slate-400 mt-1">{match.format}</div>
       </div>
 
       {/* Team B */}
@@ -176,7 +176,7 @@ export const SchedulePage = () => {
             </div>
           ))}
           {filtered.length === 0 && (
-            <div className="py-16 text-center text-slate-600">
+            <div className="py-16 text-center text-slate-400">
               <p>Không có trận nào</p>
             </div>
           )}

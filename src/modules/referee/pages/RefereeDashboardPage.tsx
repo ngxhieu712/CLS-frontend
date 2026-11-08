@@ -12,8 +12,8 @@ const doneMatches     = assignedMatches.filter(m => m.status === 'pending_confir
 export const RefereeDashboardPage = () => (
   <div className="space-y-8">
     <div>
-      <h1 className="text-2xl font-extrabold text-white">Dashboard Trọng tài</h1>
-      <p className="mt-1 text-sm text-zinc-500">Trọng tài chính • Các trận được phân công</p>
+      <h1 className="text-2xl font-extrabold text-foreground">Dashboard Trọng tài</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Trọng tài chính • Các trận được phân công</p>
     </div>
 
     <div className="grid gap-4 sm:grid-cols-3">
@@ -26,22 +26,22 @@ export const RefereeDashboardPage = () => (
     <div className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="border-b border-border px-4 py-3 flex items-center gap-2">
         <AlertTriangle className="size-4 text-amber-400" />
-        <p className="text-sm font-bold text-white">Trận cần xử lý</p>
+        <p className="text-sm font-bold text-foreground">Trận cần xử lý</p>
       </div>
-      <div className="divide-y divide-white/5">
+      <div className="divide-y divide-border">
         {pendingMatches.map(m => (
           <div key={m._id} className="flex items-center justify-between gap-4 px-4 py-4">
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs text-zinc-500">{m.round}</span>
+                <span className="text-xs text-muted-foreground">{m.round}</span>
                 <MatchStatusBadge status={m.status} />
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-sm text-zinc-300">{m.teamA?.name ?? 'TBD'}</span>
-                <span className="text-zinc-600">vs</span>
-                <span className="text-sm text-zinc-300">{m.teamB?.name ?? 'TBD'}</span>
+                <span className="text-sm text-foreground">{m.teamA?.name ?? 'TBD'}</span>
+                <span className="text-muted-foreground">vs</span>
+                <span className="text-sm text-foreground">{m.teamB?.name ?? 'TBD'}</span>
               </div>
-              <p className="text-xs text-zinc-600">
+              <p className="text-xs text-muted-foreground">
                 {new Date(m.scheduledAt).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })}
               </p>
             </div>
@@ -54,7 +54,7 @@ export const RefereeDashboardPage = () => (
           </div>
         ))}
         {pendingMatches.length === 0 && (
-          <p className="px-4 py-8 text-center text-sm text-zinc-600">Không có trận nào cần xử lý</p>
+          <p className="px-4 py-8 text-center text-sm text-muted-foreground">Không có trận nào cần xử lý</p>
         )}
       </div>
     </div>
@@ -63,17 +63,17 @@ export const RefereeDashboardPage = () => (
     <div className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="border-b border-border px-4 py-3 flex items-center gap-2">
         <CheckCircle className="size-4 text-emerald-400" />
-        <p className="text-sm font-bold text-white">Đã gửi kết quả</p>
+        <p className="text-sm font-bold text-foreground">Đã gửi kết quả</p>
       </div>
-      <div className="divide-y divide-white/5">
+      <div className="divide-y divide-border">
         {doneMatches.map(m => (
           <div key={m._id} className="flex items-center justify-between gap-4 px-4 py-3">
             <div>
-              <p className="text-sm text-zinc-300">{m.teamA?.name ?? 'TBD'} vs {m.teamB?.name ?? 'TBD'}</p>
-              <p className="text-xs text-zinc-600">{m.round}</p>
+              <p className="text-sm text-foreground">{m.teamA?.name ?? 'TBD'} vs {m.teamB?.name ?? 'TBD'}</p>
+              <p className="text-xs text-muted-foreground">{m.round}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-white tabular-nums">{m.scoreA ?? 0} : {m.scoreB ?? 0}</span>
+              <span className="text-sm font-bold text-foreground tabular-nums">{m.scoreA ?? 0} : {m.scoreB ?? 0}</span>
               <MatchStatusBadge status={m.status} />
             </div>
           </div>

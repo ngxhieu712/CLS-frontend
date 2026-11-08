@@ -11,7 +11,7 @@ function SmallLogo({ name, tag, logoUrl }: { name: string; tag: string; logoUrl?
       style={{ width: 28, height: 28, background: '#1a2035', border: '2px solid rgba(255,255,255,0.18)', borderRadius: '50%', overflow: 'hidden' }}>
       {logoUrl && !err
         ? <img src={logoUrl} alt={name} className="w-full h-full object-cover" onError={() => setErr(true)} />
-        : <span className="text-[9px] font-bold text-slate-600">{tag.slice(0,3)}</span>
+        : <span className="text-[9px] font-bold text-slate-400">{tag.slice(0,3)}</span>
       }
     </div>
   );
@@ -32,7 +32,7 @@ function StandingsTable({ group }: { group: Group }) {
 
       {/* Column headers */}
       <div className="grid gap-1 px-4 py-2"
-        style={{ gridTemplateColumns: '1.5rem 1fr 4rem 3rem 3rem 3rem 3.5rem', borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#334155', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+        style={{ gridTemplateColumns: '1.5rem 1fr 4rem 3rem 3rem 3rem 3.5rem', borderBottom: '1px solid rgba(255,255,255,0.05)', color: '#64748b', fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
         <span>#</span><span>ĐỘI</span>
         <span className="text-center">Win rate</span>
         <span className="text-center">Win</span>
@@ -54,7 +54,7 @@ function StandingsTable({ group }: { group: Group }) {
               background: row.advance ? 'rgba(245,158,11,0.02)' : 'transparent',
             }}
           >
-            <span className="text-xs font-bold" style={{ color: row.advance ? '#f59e0b' : '#334155' }}>{row.rank}</span>
+            <span className="text-xs font-bold" style={{ color: row.advance ? '#f59e0b' : '#64748b' }}>{row.rank}</span>
 
             {/* Team with logo */}
             <div className="flex items-center gap-2 min-w-0">
@@ -73,7 +73,7 @@ function StandingsTable({ group }: { group: Group }) {
                   boxShadow: row.advance ? '0 0 4px rgba(245,158,11,0.4)' : 'none',
                 }} />
               </div>
-              <span className="text-[9px] tabular-nums" style={{ color: '#475569' }}>{wr}%</span>
+              <span className="text-[9px] tabular-nums" style={{ color: '#94a3b8' }}>{wr}%</span>
             </div>
 
             <span className="text-center text-xs text-emerald-400 tabular-nums">{row.wins}</span>
@@ -83,7 +83,7 @@ function StandingsTable({ group }: { group: Group }) {
               <span className="inline-block rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
                 style={row.advance
                   ? { background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)', boxShadow: '0 0 6px rgba(245,158,11,0.2)' }
-                  : { color: '#334155' }}>
+                  : { color: '#64748b' }}>
                 {row.points}
               </span>
             </span>
@@ -92,7 +92,7 @@ function StandingsTable({ group }: { group: Group }) {
       })}
 
       {/* Legend */}
-      <div className="flex items-center gap-2 px-4 py-2 text-[9px] text-slate-600"
+      <div className="flex items-center gap-2 px-4 py-2 text-[9px] text-slate-400"
         style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
         <span className="size-2 rounded-full bg-amber-500 shrink-0" />
         Đi tiếp vào vòng playoff · T = Thắng · B = Thua
@@ -111,7 +111,7 @@ function UpcomingRow({ match }: { match: ReturnType<typeof MOCK_MATCHES.filter>[
   return (
     <div className="flex items-center gap-3 py-2 text-xs"
       style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-      <span className="text-[10px] text-slate-600 w-20 shrink-0">{timeStr} · Bảng B</span>
+      <span className="text-[10px] text-slate-400 w-20 shrink-0">{timeStr} · Bảng B</span>
 
       <div className="flex items-center gap-1.5 flex-1 justify-end">
         <span className="text-slate-300 truncate">{match.teamA?.name ?? 'TBD'}</span>
@@ -123,7 +123,7 @@ function UpcomingRow({ match }: { match: ReturnType<typeof MOCK_MATCHES.filter>[
         </div>
       </div>
 
-      <span className="text-[10px] font-bold text-slate-600 shrink-0">vs</span>
+      <span className="text-[10px] font-bold text-slate-400 shrink-0">vs</span>
 
       <div className="flex items-center gap-1.5 flex-1 justify-start">
         <div className="size-6 rounded overflow-hidden shrink-0" style={{ background: '#1a2035', border: '2px solid rgba(255,255,255,0.18)', borderRadius: '50%', overflow: 'hidden' }}>
@@ -135,7 +135,7 @@ function UpcomingRow({ match }: { match: ReturnType<typeof MOCK_MATCHES.filter>[
         <span className="text-slate-300 truncate">{match.teamB?.name ?? 'TBD'}</span>
       </div>
 
-      <span className="text-[10px] text-slate-600 w-20 text-right shrink-0">{dateStr} · Bảng A</span>
+      <span className="text-[10px] text-slate-400 w-20 text-right shrink-0">{dateStr} · Bảng A</span>
     </div>
   );
 }

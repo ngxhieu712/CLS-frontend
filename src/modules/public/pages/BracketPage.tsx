@@ -57,7 +57,7 @@ function TeamRow({ name, tag, logoUrl, score, isWinner, isEmpty }: {
     <div style={{ height: 36, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px' }}>
       <div style={{ width: 24, height: 24, borderRadius: '50%', flexShrink: 0,
         border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.02)' }} />
-      <span style={{ fontSize: 11, color: '#334155' }}>TBD</span>
+      <span style={{ fontSize: 11, color: '#64748b' }}>TBD</span>
     </div>
   );
   return (
@@ -164,8 +164,8 @@ export const BracketPage = () => {
   const canvasH = CANVAS_H();
 
   const LABELS: Record<number, { text: string; color: string }> = {
-    0: { text: 'TỨ KẾT',     color: '#475569' },
-    1: { text: 'BÁN KẾT',    color: '#475569' },
+    0: { text: 'TỨ KẾT',     color: '#94a3b8' },
+    1: { text: 'BÁN KẾT',    color: '#94a3b8' },
     2: { text: '🏆 GRAND FINAL', color: '#f59e0b' },
   };
 

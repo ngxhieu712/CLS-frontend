@@ -42,32 +42,32 @@ export const MatchControlPage = () => {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <Link to="/referee/dashboard" className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-amber-400 transition-colors">
+      <Link to="/referee/dashboard" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-amber-400 transition-colors">
         <ArrowLeft className="size-4" /> Dashboard trọng tài
       </Link>
 
       {/* Match header */}
       <div className="rounded-2xl border border-border bg-card p-6">
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-xs font-semibold text-zinc-500">{match.round} · {match.format}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{match.round} · {match.format}</p>
           <MatchStatusBadge status={submitted ? 'pending_confirm' : started ? 'ongoing' : 'scheduled'} />
         </div>
         <div className="flex items-center justify-between gap-4">
           <div className="flex flex-1 flex-col items-center gap-2 text-center">
             <TeamAvatar name={match.teamA?.name ?? 'TBD'} tag={match.teamA?.tag ?? '?'} size="lg" />
-            <p className="font-bold text-white">{match.teamA?.name ?? 'TBD'}</p>
+            <p className="font-bold text-foreground">{match.teamA?.name ?? 'TBD'}</p>
           </div>
           <div className="flex flex-col items-center gap-1">
             <div className="flex items-center gap-3">
               <span className="text-4xl font-black text-amber-400 tabular-nums">{scoreA}</span>
-              <span className="text-2xl text-zinc-700">:</span>
+              <span className="text-2xl text-muted-foreground">:</span>
               <span className="text-4xl font-black text-amber-400 tabular-nums">{scoreB}</span>
             </div>
-            <p className="text-xs text-zinc-600">{maxGames} ván tối đa · thắng {winsNeeded}</p>
+            <p className="text-xs text-muted-foreground">{maxGames} ván tối đa · thắng {winsNeeded}</p>
           </div>
           <div className="flex flex-1 flex-col items-center gap-2 text-center">
             <TeamAvatar name={match.teamB?.name ?? 'TBD'} tag={match.teamB?.tag ?? '?'} size="lg" />
-            <p className="font-bold text-white">{match.teamB?.name ?? 'TBD'}</p>
+            <p className="font-bold text-foreground">{match.teamB?.name ?? 'TBD'}</p>
           </div>
         </div>
       </div>
@@ -87,7 +87,7 @@ export const MatchControlPage = () => {
               {/* Record game */}
               {!matchOver ? (
                 <div className="rounded-xl border border-border bg-card p-5">
-                  <p className="mb-4 text-sm font-semibold text-white">Ván {games.length + 1} — Đội nào thắng?</p>
+                  <p className="mb-4 text-sm font-semibold text-foreground">Ván {games.length + 1} — Đội nào thắng?</p>
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       onClick={() => addGame(match.teamA?._id ?? '')}
@@ -103,7 +103,7 @@ export const MatchControlPage = () => {
                     </button>
                   </div>
                   {games.length > 0 && (
-                    <button onClick={removeLastGame} className="mt-2 text-xs text-zinc-600 hover:text-red-400 cursor-pointer transition-colors">
+                    <button onClick={removeLastGame} className="mt-2 text-xs text-muted-foreground hover:text-red-400 cursor-pointer transition-colors">
                       ← Huỷ ván vừa nhập
                     </button>
                   )}
@@ -120,14 +120,14 @@ export const MatchControlPage = () => {
               {/* Game log */}
               {games.length > 0 && (
                 <div className="rounded-xl border border-border bg-card p-4">
-                  <p className="mb-3 text-xs font-semibold text-zinc-500 uppercase tracking-wider">Kết quả từng ván</p>
+                  <p className="mb-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Kết quả từng ván</p>
                   <div className="space-y-2">
                     {games.map(g => {
                       const winnerName = g.winnerId === match.teamA?._id ? match.teamA?.name : match.teamB?.name;
                       return (
                         <div key={g.gameNumber} className="flex items-center gap-3 rounded-lg bg-muted/30 px-3 py-2">
-                          <span className="text-xs text-zinc-600">Ván {g.gameNumber}</span>
-                          <span className="text-sm font-medium text-white">{winnerName} thắng</span>
+                          <span className="text-xs text-muted-foreground">Ván {g.gameNumber}</span>
+                          <span className="text-sm font-medium text-foreground">{winnerName} thắng</span>
                           <span className="ml-auto text-xs text-amber-500">Tạm thời</span>
                         </div>
                       );
@@ -138,13 +138,13 @@ export const MatchControlPage = () => {
 
               {/* Note */}
               <div>
-                <label className="mb-1.5 block text-xs text-zinc-500">Ghi chú (xử thua, bỏ cuộc, sự cố...)</label>
+                <label className="mb-1.5 block text-xs text-muted-foreground">Ghi chú (xử thua, bỏ cuộc, sự cố...)</label>
                 <textarea
                   value={note}
                   onChange={e => setNote(e.target.value)}
                   rows={2}
                   placeholder="Không bắt buộc..."
-                  className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-white placeholder-zinc-600 resize-none focus:border-amber-500/50 focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground resize-none focus:border-amber-500/50 focus:outline-none"
                 />
               </div>
 
@@ -167,7 +167,7 @@ export const MatchControlPage = () => {
           <AlertCircle className="size-5 text-amber-400 shrink-0" />
           <div>
             <p className="text-sm font-semibold text-amber-400">Đã gửi kết quả</p>
-            <p className="text-xs text-zinc-500">Đang chờ admin xác nhận. Bạn không thể chỉnh sửa thêm.</p>
+            <p className="text-xs text-muted-foreground">Đang chờ admin xác nhận. Bạn không thể chỉnh sửa thêm.</p>
           </div>
         </div>
       )}

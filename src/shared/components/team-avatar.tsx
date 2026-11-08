@@ -131,7 +131,7 @@ export const TeamMascotCard = ({
         <span className="text-[10px] text-slate-400 uppercase tracking-wider">{region}</span>
         {groupName && (
           <>
-            <span className="text-slate-700 mx-0.5">·</span>
+            <span className="text-slate-500 mx-0.5">·</span>
             <span className="text-[10px] text-amber-500/70">{groupName}</span>
           </>
         )}
@@ -139,7 +139,7 @@ export const TeamMascotCard = ({
 
       {/* Roster members */}
       <div className="mt-4 w-full">
-        <p className="text-[9px] font-bold uppercase tracking-widest text-slate-600 text-center mb-2">Roster Members</p>
+        <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 text-center mb-2">Roster Members</p>
         <div className="flex items-center justify-center gap-1.5">
           {rosterLetters.map((letter, i) => (
             <div key={i} style={{
@@ -160,7 +160,7 @@ export const TeamMascotCard = ({
         <div className="flex items-center gap-3 mt-3 text-[11px]">
           <span className="text-emerald-400 font-semibold">{wins}T</span>
           <span className="text-red-400/70">{losses}B</span>
-          <span className="font-bold ml-1" style={{ color: advance ? '#f59e0b' : '#475569' }}>
+          <span className="font-bold ml-1" style={{ color: advance ? '#f59e0b' : '#94a3b8' }}>
             {points}đ{advance ? ' ✓' : ''}
           </span>
         </div>
