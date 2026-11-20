@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, GitBranch, KeyRound, LockKeyhole, Mail, Shield } from 'lucide-react';
+import { Eye, EyeOff, KeyRound, LockKeyhole, Mail, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 import { authApi } from '../api/auth.api';
 import { useSetCurrentUser } from '../hooks/use-current-user';
@@ -141,8 +141,13 @@ export const LoginPage = () => {
         <button className="submit-button" type="submit" disabled={loading}>{loading ? 'Đang đăng nhập...' : 'Đăng nhập'} <LockKeyhole /></button>
       </form>
       <div className="divider"><span>Đăng nhập nhanh với</span></div>
-      {googleClientId ? <div ref={googleButton} className="flex justify-center" /> : <p className="text-center text-xs text-muted-foreground">Google sign-in chưa được cấu hình.</p>}
-      <div className="social-row"><button type="button" className="social-button" onClick={() => toast.info('Tính năng đang phát triển')}><GitBranch /> GitHub</button></div>
+      {googleClientId ? (
+        <div className="google-button-wrapper">
+          <div ref={googleButton} />
+        </div>
+      ) : (
+        <p className="text-center text-xs text-muted-foreground">Google sign-in chưa được cấu hình.</p>
+      )}
     </>
   );
 };

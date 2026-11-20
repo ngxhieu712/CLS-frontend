@@ -1,5 +1,5 @@
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Sparkles, Trophy, Users } from 'lucide-react';
+import { Outlet, useLocation, useNavigate, Link } from 'react-router-dom';
+import { ArrowLeft, Sparkles, Trophy, Users } from 'lucide-react';
 
 const TABS = [
   { to: '/login', label: 'Đăng nhập' },
@@ -44,6 +44,15 @@ export const AuthLayout = () => {
 
         {/* RIGHT — auth panel */}
         <section className="auth-panel" aria-labelledby="auth-title">
+          {/* Back to home button */}
+          <Link
+            to="/"
+            className="group inline-flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ArrowLeft className="size-4 transition-transform duration-150 group-hover:-translate-x-0.5" />
+            Trang chủ
+          </Link>
+
           <div className="tabs" role="tablist" aria-label="Tài khoản">
             {TABS.map((tab) => (
               <button

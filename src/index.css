@@ -281,6 +281,8 @@ body {
 .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .social-button { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid #3b4c65; border-radius: 6px; background: rgba(20, 34, 54, .56); color: #e9eef8; font-size: 11px; cursor: pointer; }
 .social-button svg { width: 15px; }
+.google-button-wrapper { display: flex; justify-content: center; padding: 2px 0; }
+.google-button-wrapper > div { border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
 .google-g { font-weight: 800; color: #58a6ff; font-size: 16px; }
 .terms { color: #71819a; text-align: center; font-size: 9px; line-height: 1.4; margin-top: 13px; }
 .terms button { border: 0; padding: 0; color: #f59e0b; background: none; font-size: inherit; cursor: pointer; }

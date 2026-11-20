@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { MOCK_MATCHES } from '@/shared/lib/mock-data';
 import { PublicSidebar } from '@/shared/components/public-sidebar';
 import type { Match, MatchStatus } from '@/shared/types/esports.types';
@@ -35,8 +36,9 @@ function MatchRow({ match }: { match: Match }) {
   const timeStr = date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
   return (
-    <div
-      className="flex items-center gap-4 rounded-xl px-4 py-3 transition-all"
+    <Link
+      to={`/matches/${match._id}`}
+      className="flex items-center gap-4 rounded-xl px-4 py-3 transition-all cursor-pointer hover:border-primary/40"
       style={{
         background: isLive ? 'rgba(239,68,68,0.05)' : 'rgba(255,255,255,0.02)',
         border: `1px solid ${isLive ? 'rgba(239,68,68,0.3)' : 'rgba(255,255,255,0.06)'}`,
@@ -91,7 +93,7 @@ function MatchRow({ match }: { match: Match }) {
           {s.label}
         </span>
       </div>
-    </div>
+    </Link>
   );
 }
 
