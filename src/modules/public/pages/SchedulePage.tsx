@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PublicSidebar } from '@/shared/components/public-sidebar';
 import { LoadingState } from '@/shared/components/loading-state';
@@ -30,7 +30,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; 
 
 // ─── Single match row ────────────────────────────────────────────────────────
 function MatchRow({ match }: { match: Match }) {
-  const isLive  = match.status === 'ongoing';
+  const isLive  = match.status === 'live';
   const s       = STATUS_CONFIG[match.status] ?? STATUS_CONFIG.scheduled;
   const date    = new Date(match.scheduledAt);
   const dateStr = date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
@@ -101,9 +101,9 @@ function MatchRow({ match }: { match: Match }) {
 // ─── SchedulePage ────────────────────────────────────────────────────────────
 const STATUS_FILTERS: { value: MatchStatus | 'all'; label: string }[] = [
   { value: 'all',              label: 'Tất cả' },
-  { value: 'ongoing',          label: '🔴 Live' },
+  { value: 'live',          label: '🔴 Live' },
   { value: 'scheduled',        label: 'Upcoming' },
-  { value: 'pending_confirm',  label: 'Pending' },
+  { value: 'submitted',  label: 'Pending' },
   { value: 'confirmed',        label: 'Completed' },
 ];
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { AlertTriangle, CalendarClock, Check, Film, History, Plus, RotateCcw, Search, ShieldCheck } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -37,8 +37,8 @@ const TABS: { key: ScheduleTab; label: string; icon: typeof CalendarClock }[] = 
 ];
 const STATUS_LABEL: Record<MatchStatus, string> = {
   scheduled: 'Sắp diễn ra',
-  ongoing: 'Đang đấu',
-  pending_confirm: 'Chờ xác nhận',
+  live: 'Đang đấu',
+  submitted: 'Chờ xác nhận',
   confirmed: 'Đã xác nhận',
   cancelled: 'Đã hủy',
 };
@@ -74,11 +74,11 @@ export const AdminSchedulePage = () => {
     { id: 'log-2', match: 'Vòng 1 — Bảng A', actor: 'Admin', action: 'Xác nhận', detail: 'Cập nhật BXH và nhánh đấu', oldValue: 'Chờ xác nhận · 1 : 0', newValue: 'Đã xác nhận · 1 : 0', at: MOCK_MATCHES[4].scheduledAt },
   ]);
 
-  const pendingCount = matches.filter(({ status }) => status === 'pending_confirm').length;
+  const pendingCount = matches.filter(({ status }) => status === 'submitted').length;
   const filteredMatches = useMemo(() => matches.filter((match) => {
     const searchText = `${match.round} ${match.teamA?.name ?? ''} ${match.teamB?.name ?? ''}`.toLowerCase();
     if (!searchText.includes(query.trim().toLowerCase())) return false;
-    return tab !== 'results' || match.status === 'pending_confirm' || match.status === 'confirmed';
+    return tab !== 'results' || match.status === 'submitted' || match.status === 'confirmed';
   }), [matches, query, tab]);
 
   const updateStatus = (id: string, status: MatchStatus, action: string, detail: string, why?: string) => {
@@ -115,7 +115,7 @@ export const AdminSchedulePage = () => {
       setShowCreateForm(true);
       return;
     }
-    updateStatus(match._id, 'ongoing', 'Bắt đầu trận', `${match.teamA?.name} vs ${match.teamB?.name}`);
+    updateStatus(match._id, 'live', 'Bắt đầu trận', `${match.teamA?.name} vs ${match.teamB?.name}`);
   };
 
   const submitResult = (match: Match) => {
@@ -126,7 +126,7 @@ export const AdminSchedulePage = () => {
       return;
     }
     const detail = `${match.teamA?.name} ${nextScoreA} : ${nextScoreB} ${match.teamB?.name}`;
-    setMatches((current) => current.map((item) => item._id === match._id ? { ...item, scoreA: nextScoreA, scoreB: nextScoreB, status: 'pending_confirm' } : item));
+    setMatches((current) => current.map((item) => item._id === match._id ? { ...item, scoreA: nextScoreA, scoreB: nextScoreB, status: 'submitted' } : item));
     setAudit((current) => [{ id: `log-${Date.now()}`, match: match.round, actor: 'Trọng tài', action: 'Gửi kết quả', detail, oldValue: matchValue(match), newValue: `Chờ xác nhận · ${nextScoreA} : ${nextScoreB}`, at: new Date().toISOString() }, ...current]);
     setExpanded(null);
     setReason('');
@@ -138,7 +138,7 @@ export const AdminSchedulePage = () => {
       toast.error('Nhập lý do trước khi mở lại kết quả.');
       return;
     }
-    updateStatus(match._id, 'ongoing', 'Mở lại kết quả', `${match.teamA?.name} ${match.scoreA ?? 0} : ${match.scoreB ?? 0} ${match.teamB?.name}`, reason.trim());
+    updateStatus(match._id, 'live', 'Mở lại kết quả', `${match.teamA?.name} ${match.scoreA ?? 0} : ${match.scoreB ?? 0} ${match.teamB?.name}`, reason.trim());
   };
 
   const editResult = (match: Match) => {
@@ -226,7 +226,7 @@ export const AdminSchedulePage = () => {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Summary label="Tổng số trận" value={matches.length} />
-        <Summary label="Đang diễn ra" value={matches.filter(({ status }) => status === 'ongoing').length} />
+        <Summary label="Đang diễn ra" value={matches.filter(({ status }) => status === 'live').length} />
         <Summary label="Chờ xác nhận" value={pendingCount} alert={pendingCount > 0} />
       </div>
 
@@ -296,14 +296,14 @@ export const AdminSchedulePage = () => {
                       <td className="px-4 py-3.5 text-xs tabular-nums text-muted-foreground">{new Date(match.scheduledAt).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
                       <td className="px-4 py-3.5"><p className="text-xs">{mainName}</p><p className="mt-1 text-[11px] text-muted-foreground">{assignment?.assistants.length ?? 0} trợ lý</p></td>
                       <td className="px-4 py-3.5"><MatchStatusBadge status={match.status} /></td>
-                      <td className="px-4 py-3.5 text-right"><Button type="button" size="sm" variant={match.status === 'pending_confirm' ? 'default' : 'outline'} onClick={() => {
+                      <td className="px-4 py-3.5 text-right"><Button type="button" size="sm" variant={match.status === 'submitted' ? 'default' : 'outline'} onClick={() => {
                         if (match.status === 'scheduled') startMatch(match);
                         else {
                           setExpanded(expanded === match._id ? null : match._id);
                           setScoreA(String(match.scoreA ?? ''));
                           setScoreB(String(match.scoreB ?? ''));
                         }
-                      }} disabled={match.status === 'cancelled'}>{match.status === 'scheduled' ? 'Bắt đầu' : match.status === 'ongoing' ? 'Gửi kết quả' : match.status === 'pending_confirm' ? 'Rà soát' : 'Chi tiết'}</Button></td>
+                      }} disabled={match.status === 'cancelled'}>{match.status === 'scheduled' ? 'Bắt đầu' : match.status === 'live' ? 'Gửi kết quả' : match.status === 'submitted' ? 'Rà soát' : 'Chi tiết'}</Button></td>
                     </tr>
                   );
                 })}
@@ -311,10 +311,10 @@ export const AdminSchedulePage = () => {
               </tbody>
             </table>
           </div>
-          {expanded && matches.find(({ _id }) => _id === expanded)?.status === 'ongoing' && (
+          {expanded && matches.find(({ _id }) => _id === expanded)?.status === 'live' && (
             <SubmitResultPanel match={matches.find(({ _id }) => _id === expanded)} scoreA={scoreA} scoreB={scoreB} onScoreAChange={setScoreA} onScoreBChange={setScoreB} onSubmit={submitResult} />
           )}
-          {expanded && (tab === 'results' || matches.find(({ _id }) => _id === expanded)?.status === 'pending_confirm' || matches.find(({ _id }) => _id === expanded)?.status === 'confirmed') && (
+          {expanded && (tab === 'results' || matches.find(({ _id }) => _id === expanded)?.status === 'submitted' || matches.find(({ _id }) => _id === expanded)?.status === 'confirmed') && (
             <ResultReview match={matches.find(({ _id }) => _id === expanded)} reason={reason} scoreA={scoreA} scoreB={scoreB} onReasonChange={setReason} onScoreAChange={setScoreA} onScoreBChange={setScoreB} onConfirm={confirm} onReopen={reopen} onEdit={editResult} />
           )}
         </section>
@@ -352,7 +352,7 @@ function ResultReview({ match, reason, scoreA, scoreB, onReasonChange, onScoreAC
   match?: Match; reason: string; scoreA: string; scoreB: string; onReasonChange: (value: string) => void; onScoreAChange: (value: string) => void; onScoreBChange: (value: string) => void; onConfirm: (match: Match) => void; onReopen: (match: Match) => void; onEdit: (match: Match) => void;
 }) {
   if (!match) return null;
-  const submitted = match.status === 'pending_confirm';
+  const submitted = match.status === 'submitted';
   const confirmed = match.status === 'confirmed';
   if (!submitted && !confirmed) return null;
 

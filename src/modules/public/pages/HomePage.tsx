@@ -1,13 +1,19 @@
-import { ArrowRight, Play } from 'lucide-react';
+﻿import { ArrowRight, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { TeamAvatar } from '@/shared/components/team-avatar';
 import { cn } from '@/shared/lib/utils';
 import { LoadingState } from '@/shared/components/loading-state';
 import { useLiveMatch, useUpcomingMatches, useRecentResults } from '@/modules/esports';
-import { useActiveTournament, useGroups } from '@/modules/esports';
+import { useActiveTournament, useGroups, useGroupStandings } from '@/modules/esports';
 import type { Match, Team } from '@/shared/types/esports.types';
 
 const GAMES_IN = { BO1: 1, BO3: 3, BO5: 5 } as const;
+
+// Helper: get round name from string or object
+const getRoundName = (round: any): string => {
+  if (!round) return 'Unknown';
+  return typeof round === 'string' ? round : round.name || 'Unknown';
+};
 
 const rankOf = (team?: Team, groups?: any[]) => {
   if (!groups || !team) return undefined;
@@ -23,6 +29,46 @@ const when = (iso: string) => {
   const time = date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
   return date.toDateString() === new Date().toDateString() ? `Hôm nay · ${time}` : `${date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })} · ${time}`;
 };
+
+// Component: Group card with standings
+function GroupCard({ groupId, groupName, advanceCount }: { groupId: string; groupName: string; advanceCount?: number }) {
+  const { data: standings = [], isLoading } = useGroupStandings(groupId);
+
+  if (isLoading) {
+    return (
+      <div className="overflow-hidden rounded-2xl border bg-card">
+        <h3 className="border-b px-[18px] py-3.5 font-extrabold">{groupName}</h3>
+        <div className="p-4 text-center text-sm text-muted-foreground">Đang tải...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-hidden rounded-2xl border bg-card">
+      <h3 className="border-b px-[18px] py-3.5 font-extrabold">{groupName}</h3>
+      <ol>
+        {standings.slice(0, 4).map((row, index) => {
+          const advances = advanceCount && index < advanceCount;
+          return (
+            <li
+              key={row.team._id}
+              className={cn(
+                'flex items-center gap-3 px-[18px] py-2.5',
+                advanceCount && index === advanceCount - 1 && 'border-b border-dashed',
+                !advances && 'text-muted-foreground',
+              )}
+            >
+              <span className={cn('w-4 font-extrabold tabular-nums', advances && 'text-primary')}>{row.rank}</span>
+              <TeamAvatar name={row.team.name} tag={row.team.tag} logoUrl={row.team.logo} size="xs" />
+              <span className={cn('min-w-0 flex-1 truncate', advances && 'font-semibold text-foreground')}>{row.team.name}</span>
+              <span className="font-extrabold tabular-nums">{row.points}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
 
 export const HomePage = () => {
   // Fetch data from API
@@ -97,29 +143,12 @@ export const HomePage = () => {
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {groups.map((group) => (
-          <div key={group._id} className="overflow-hidden rounded-2xl border bg-card">
-            <h3 className="border-b px-[18px] py-3.5 font-extrabold">{group.name}</h3>
-            <ol>
-              {group.standings?.slice(0, 4).map((row: any, index: number) => {
-                const advances = tournament && index < tournament.advanceCount;
-                return (
-                  <li
-                    key={row.teamId}
-                    className={cn(
-                      'flex items-center gap-3 px-[18px] py-2.5',
-                      tournament && index === tournament.advanceCount - 1 && 'border-b border-dashed',
-                      !advances && 'text-muted-foreground',
-                    )}
-                  >
-                    <span className={cn('w-4 font-extrabold tabular-nums', advances && 'text-primary')}>{index + 1}</span>
-                    <TeamAvatar name={row.teamName} tag={row.teamTag} logoUrl={row.logoUrl} size="xs" />
-                    <span className={cn('min-w-0 flex-1 truncate', advances && 'font-semibold text-foreground')}>{row.teamName}</span>
-                    <span className="font-extrabold tabular-nums">{row.points}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+          <GroupCard 
+            key={group._id}
+            groupId={group._id}
+            groupName={group.name}
+            advanceCount={tournament?.advanceCount}
+          />
         ))}
       </div>
     </section>
@@ -142,7 +171,7 @@ export const HomePage = () => {
               </div>
               <div>
                 <p className="font-bold group-hover:text-primary">{match.teamA?.name} vs {match.teamB?.name}</p>
-                <p className="text-xs text-muted-foreground">{match.round}</p>
+                <p className="text-xs text-muted-foreground">{getRoundName(match.round)}</p>
               </div>
             </Link>
           ))}
@@ -170,7 +199,7 @@ function SectionHead({ id, title, subtitle, link }: { id: string; title: string;
 }
 
 function FeaturedMatch({ match, groups }: { match: Match; groups: any[] }) {
-  const isLive = match.status === 'ongoing';
+  const isLive = match.status === 'live';
   const slots = Array.from({ length: GAMES_IN[match.format] }, (_, index) => {
     const game = match.games?.find((g: any) => g.gameNumber === index + 1);
     if (game?.winnerId) {
@@ -195,7 +224,7 @@ function FeaturedMatch({ match, groups }: { match: Match; groups: any[] }) {
         ) : (
           <span className="rounded-full bg-blue-500/14 px-2.5 py-1 text-xs font-bold text-blue-300">{when(match.scheduledAt)}</span>
         )}
-        <span className="text-xs text-muted-foreground">{match.round} · {match.format}</span>
+        <span className="text-xs text-muted-foreground">{getRoundName(match.round)} · {match.format}</span>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-[22px] py-9 text-center">
         <FeaturedTeam team={match.teamA} groups={groups} />
@@ -230,7 +259,7 @@ function FeaturedTeam({ team, groups }: { team?: Team; groups: any[] }) {
 }
 
 function MatchTile({ match }: { match: Match }) {
-  const finished = match.status === 'confirmed' || match.status === 'pending_confirm';
+  const finished = match.status === 'confirmed' || match.status === 'submitted';
   const winnerA = finished && (match.scoreA ?? 0) > (match.scoreB ?? 0);
   const winnerB = finished && (match.scoreB ?? 0) > (match.scoreA ?? 0);
   const row = (team: Team | undefined, score: number | undefined, won: boolean) => (
@@ -247,7 +276,7 @@ function MatchTile({ match }: { match: Match }) {
       className="flex flex-col gap-4 rounded-2xl border bg-card p-[18px] transition-colors hover:border-primary/40"
     >
       <div className="flex justify-between gap-2 text-xs text-muted-foreground">
-        <span className="truncate">{match.round}</span>
+        <span className="truncate">{getRoundName(match.round)}</span>
         <span className={cn('shrink-0 font-bold', finished ? 'text-emerald-400' : 'text-foreground')}>
           {finished ? (match.status === 'confirmed' ? 'Kết thúc' : 'Chờ xác nhận') : when(match.scheduledAt)}
         </span>

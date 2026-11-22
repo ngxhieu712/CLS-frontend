@@ -1,4 +1,4 @@
-import { ArrowLeft, Bell, ChevronRight, LogOut, Menu, Trophy, X } from 'lucide-react';
+﻿import { ArrowLeft, Bell, ChevronRight, LogOut, Menu, Trophy, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import type { NavItem } from '@/app/module.types';
@@ -42,7 +42,7 @@ export const AdminLayout = ({ navItems }: AdminLayoutProps) => {
     ?? navItems.find((item) => item.to !== ADMIN_HOME && location.pathname.startsWith(`${item.to}/`));
 
   const pendingApplications = usePendingTeams().data?.length ?? 0;
-  const pendingResults = MOCK_MATCHES.filter(({ status }) => status === 'pending_confirm').length;
+  const pendingResults = MOCK_MATCHES.filter(({ status }) => status === 'submitted').length;
   const pendingCount = pendingApplications + pendingResults;
   // Work waiting in a section, shown as a badge next to its link. Team applications are the urgent one.
   const badges: Record<string, { count: number; urgent?: boolean }> = {

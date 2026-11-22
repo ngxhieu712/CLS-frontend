@@ -1,6 +1,6 @@
 // ─── Esports domain types shared across all modules ───────────────────────
 
-export type MatchStatus = 'scheduled' | 'ongoing' | 'pending_confirm' | 'confirmed' | 'cancelled';
+export type MatchStatus = 'scheduled' | 'live' | 'submitted' | 'confirmed' | 'cancelled';
 export type RoundFormat = 'BO1' | 'BO3' | 'BO5';
 export type RecordingStatus = 'none' | 'editing' | 'published';
 export type TournamentPhase = 'group' | 'playoff';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MOCK_GROUPS, MOCK_MATCHES } from '@/shared/lib/mock-data';
+import { useGroups, useRecentResults, useGroupStandings } from '@/modules/esports';
 
 // ─── Small logo ──────────────────────────────────────────────────────────────
 function SidebarLogo({ name, tag, logoUrl, size = 22 }: { name: string; tag: string; logoUrl?: string; size?: number }) {
@@ -34,50 +34,16 @@ export function SidePanel({ title, children, accent = '#f59e0b' }: {
 
 // ─── Main public sidebar ─────────────────────────────────────────────────────
 export const PublicSidebar = () => {
-  const recentResults = MOCK_MATCHES
-    .filter(m => m.status === 'confirmed' || m.status === 'pending_confirm')
-    .slice(0, 5);
-
-  // All standings flattened for sidebar BXH
-  const allStandings = MOCK_GROUPS.flatMap(g =>
-    g.standings.map(row => ({ ...row, groupName: g.name }))
-  ).sort((a, b) => b.points - a.points).slice(0, 7);
+  // Fetch data
+  const { data: groups = [] } = useGroups();
+  const { data: recentResults = [] } = useRecentResults(5);
 
   return (
     <aside className="hidden lg:flex lg:flex-col gap-3 w-[272px] shrink-0">
 
       {/* ── BXH TỔNG VÒNG BẢNG ─────────────────────────────────── */}
       <SidePanel title="BẢNG XẾP HẠNG TỔNG VÒNG BẢNG">
-        {/* Col headers */}
-        <div className="grid px-1 pb-2 text-[9px] font-bold uppercase tracking-wider"
-          style={{ gridTemplateColumns: '2rem 1fr 2.5rem 2.5rem 3rem', color: '#64748b', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-          <span>HẠNG</span><span>ĐỘI</span>
-          <span className="text-center">T</span>
-          <span className="text-center">B</span>
-          <span className="text-right">ĐIỂM</span>
-        </div>
-        <div className="mt-1 space-y-0">
-          {allStandings.map((row, i) => (
-            <div key={row.teamId}
-              className="grid items-center px-1 py-1.5 rounded transition-colors hover:bg-white/[0.03]"
-              style={{ gridTemplateColumns: '2rem 1fr 2.5rem 2.5rem 3rem' }}>
-              <span className="text-[10px] font-extrabold" style={{ color: i < 2 ? '#f59e0b' : '#94a3b8' }}>
-                {row.groupName.replace('Bảng ', '')}{row.rank}
-              </span>
-              <div className="flex items-center gap-1.5 min-w-0">
-                <SidebarLogo name={row.teamName} tag={row.teamTag} logoUrl={row.logoUrl} />
-                <span className="truncate text-[11px] font-medium" style={{ color: row.advance ? '#e2e8f0' : '#64748b' }}>
-                  {row.teamName}
-                </span>
-              </div>
-              <span className="text-center text-[11px] text-emerald-400 tabular-nums">{row.wins}</span>
-              <span className="text-center text-[11px] text-red-400/60 tabular-nums">{row.losses}</span>
-              <span className="text-right text-[11px] font-bold tabular-nums" style={{ color: row.advance ? '#f59e0b' : '#64748b' }}>
-                {row.points}
-              </span>
-            </div>
-          ))}
-        </div>
+        <StandingsOverview groups={groups} />
       </SidePanel>
 
       {/* ── KẾT QUẢ GẦN ĐÂY ───────────────────────────────────── */}
@@ -119,29 +85,105 @@ export const PublicSidebar = () => {
 
       {/* ── DỮ LIỆU ĐỘI TUYỂN & CHỈ SỐ ───────────────────────── */}
       <SidePanel title="DỮ LIỆU ĐỘI TUYỂN & CHỈ SỐ" accent="#94a3b8">
-        <div className="grid grid-cols-2 gap-2">
-          {MOCK_GROUPS.slice(0, 2).flatMap(g => g.standings.slice(0, 1)).map(row => (
-            <div key={row.teamId} className="rounded-lg p-2"
-              style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}>
-              <div className="flex items-center gap-1.5 mb-2">
-                <SidebarLogo name={row.teamName} tag={row.teamTag} logoUrl={row.logoUrl} size={20} />
-                <span className="text-[10px] font-bold text-white truncate">{row.teamName}</span>
-              </div>
-              {[
-                { label: 'Win rate', val: `${Math.round((row.wins / (row.wins + row.losses || 1)) * 100)}` },
-                { label: 'Kill count', val: '--' },
-                { label: 'Objective', val: '--' },
-              ].map(({ label, val }) => (
-                <div key={label} className="flex justify-between text-[9px] py-0.5">
-                  <span className="text-slate-400">{label}</span>
-                  <span className="text-slate-400 tabular-nums font-medium">{val}</span>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
+        <TeamStatsOverview groups={groups} />
       </SidePanel>
 
     </aside>
   );
 };
+
+// ─── Standings Overview Component ────────────────────────────────────────────
+function StandingsOverview({ groups }: { groups: any[] }) {
+  // Collect all standings from all groups
+  const allStandings: any[] = [];
+
+  groups.forEach((group) => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const { data: standings = [] } = useGroupStandings(group._id);
+    standings.forEach((row: any) => {
+      allStandings.push({
+        ...row,
+        groupName: group.name,
+      });
+    });
+  });
+
+  // Sort by points
+  const topStandings = allStandings
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 7);
+
+  return (
+    <>
+      {/* Col headers */}
+      <div className="grid px-1 pb-2 text-[9px] font-bold uppercase tracking-wider"
+        style={{ gridTemplateColumns: '2rem 1fr 2.5rem 2.5rem 3rem', color: '#64748b', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+        <span>HẠNG</span><span>ĐỘI</span>
+        <span className="text-center">T</span>
+        <span className="text-center">B</span>
+        <span className="text-right">ĐIỂM</span>
+      </div>
+      <div className="mt-1 space-y-0">
+        {topStandings.length === 0 && (
+          <div className="py-3 text-center text-[11px] text-slate-400">Chưa có dữ liệu</div>
+        )}
+        {topStandings.map((row, i) => (
+          <div key={row.team._id}
+            className="grid items-center px-1 py-1.5 rounded transition-colors hover:bg-white/[0.03]"
+            style={{ gridTemplateColumns: '2rem 1fr 2.5rem 2.5rem 3rem' }}>
+            <span className="text-[10px] font-extrabold" style={{ color: i < 2 ? '#f59e0b' : '#94a3b8' }}>
+              {row.groupName.replace('Bảng ', '')}{row.rank}
+            </span>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <SidebarLogo name={row.team.name} tag={row.team.tag} logoUrl={row.team.logo} />
+              <span className="truncate text-[11px] font-medium" style={{ color: row.rank <= 2 ? '#e2e8f0' : '#64748b' }}>
+                {row.team.name}
+              </span>
+            </div>
+            <span className="text-center text-[11px] text-emerald-400 tabular-nums">{row.wins}</span>
+            <span className="text-center text-[11px] text-red-400/60 tabular-nums">{row.losses}</span>
+            <span className="text-right text-[11px] font-bold tabular-nums" style={{ color: row.rank <= 2 ? '#f59e0b' : '#64748b' }}>
+              {row.points}
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// ─── Team Stats Overview Component ───────────────────────────────────────────
+function TeamStatsOverview({ groups }: { groups: any[] }) {
+  const topGroups = groups.slice(0, 2);
+
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {topGroups.map((g) => {
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const { data: standings = [] } = useGroupStandings(g._id);
+        const topTeam = standings[0];
+        if (!topTeam) return null;
+        
+        return (
+          <div key={g._id} className="rounded-lg p-2"
+            style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)' }}>
+            <div className="flex items-center gap-1.5 mb-2">
+              <SidebarLogo name={topTeam.team.name} tag={topTeam.team.tag} logoUrl={topTeam.team.logo} size={20} />
+              <span className="text-[10px] font-bold text-white truncate">{topTeam.team.name}</span>
+            </div>
+            {[
+              { label: 'Win rate', val: topTeam.played > 0 ? `${Math.round((topTeam.wins / topTeam.played) * 100)}%` : '0%' },
+              { label: 'Played', val: `${topTeam.played}` },
+              { label: 'Map diff', val: topTeam.mapDiff > 0 ? `+${topTeam.mapDiff}` : `${topTeam.mapDiff}` },
+            ].map(({ label, val }) => (
+              <div key={label} className="flex justify-between text-[9px] py-0.5">
+                <span className="text-slate-400">{label}</span>
+                <span className="text-slate-400 tabular-nums font-medium">{val}</span>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

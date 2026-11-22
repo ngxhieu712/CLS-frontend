@@ -1,4 +1,4 @@
-import { Clock, CheckCircle, AlertTriangle, Shield } from 'lucide-react';
+﻿import { Clock, CheckCircle, AlertTriangle, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { MOCK_MATCHES } from '@/shared/lib/mock-data';
 import { MatchStatusBadge } from '@/shared/components/status-badge';
@@ -6,8 +6,8 @@ import { StatCard } from '@/shared/components/stat-card';
 
 // Giả sử trọng tài được phân công các trận có trạng thái đặc biệt
 const assignedMatches = MOCK_MATCHES.slice(0, 5);
-const pendingMatches  = assignedMatches.filter(m => m.status === 'scheduled' || m.status === 'ongoing');
-const doneMatches     = assignedMatches.filter(m => m.status === 'pending_confirm' || m.status === 'confirmed');
+const pendingMatches  = assignedMatches.filter(m => m.status === 'scheduled' || m.status === 'live');
+const doneMatches     = assignedMatches.filter(m => m.status === 'submitted' || m.status === 'confirmed');
 
 export const RefereeDashboardPage = () => (
   <div className="space-y-8">
@@ -49,7 +49,7 @@ export const RefereeDashboardPage = () => (
               to={`/referee/match/${m._id}`}
               className="shrink-0 rounded-lg bg-amber-500/15 border border-amber-500/30 px-3 py-1.5 text-xs font-semibold text-amber-400 hover:bg-amber-500/25 transition-colors"
             >
-              {m.status === 'ongoing' ? 'Tiếp tục' : 'Bắt đầu'}
+              {m.status === 'live' ? 'Tiếp tục' : 'Bắt đầu'}
             </Link>
           </div>
         ))}

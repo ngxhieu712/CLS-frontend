@@ -1,7 +1,8 @@
 ﻿import { useParams, Link } from 'react-router-dom';
 import { useState } from 'react';
-import { ArrowLeft, Calendar, Clock, Play, ExternalLink, Trophy, AlertCircle } from 'lucide-react';
-import { MOCK_MATCHES } from '@/shared/lib/mock-data';
+import { ArrowLeft, Calendar, Clock, Trophy, AlertCircle } from 'lucide-react';
+import { useMatchWithGames } from '@/modules/esports';
+import { LoadingState } from '@/shared/components/loading-state';
 import { MatchStatusBadge } from '@/shared/components/status-badge';
 
 // Logo lớn không viền — dùng cho VS panel
@@ -22,9 +23,13 @@ function MatchTeamLogo({ name, tag, logoUrl }: { name: string; tag: string; logo
 
 export const MatchDetailPage = () => {
   const { id } = useParams<{ id: string }>();
-  const match = MOCK_MATCHES.find(m => m._id === id);
+  const { data: matchData, isLoading, error } = useMatchWithGames(id || '');
 
-  if (!match) {
+  if (isLoading) {
+    return <LoadingState />;
+  }
+
+  if (error || !matchData) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-slate-400">
         <AlertCircle className="mb-3 size-12 opacity-40" />
@@ -34,8 +39,9 @@ export const MatchDetailPage = () => {
     );
   }
 
-  const isLive = match.status === 'ongoing';
-  const isDone = match.status === 'confirmed';
+  const match = matchData;
+  const games = matchData.games || [];
+  const isLive = match.status === 'live'; // BE uses 'live', not 'live'
 
   function fmtDateTime(iso: string) {
     return new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -58,7 +64,9 @@ export const MatchDetailPage = () => {
         {/* Status + round */}
         <div className="mb-6 flex items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{match.round}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {typeof match.round === 'string' ? match.round : match.round?.name || 'Unknown'}
+            </p>
             <p className="mt-0.5 text-xs text-slate-400">{match.format}</p>
           </div>
           <MatchStatusBadge status={match.status} />
@@ -92,11 +100,6 @@ export const MatchDetailPage = () => {
                 </span>
               </div>
             )}
-            {match.isProvisional && (
-              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
-                TẠM THỜI
-              </span>
-            )}
             {match.winnerId && (
               <span className="flex items-center gap-1 text-xs text-amber-400">
                 <Trophy className="size-3" /> Kết quả chính thức
@@ -124,11 +127,11 @@ export const MatchDetailPage = () => {
       </div>
 
       {/* Per-game results */}
-      {match.games.length > 0 && (
+      {games && games.length > 0 && (
         <div className="rounded-xl border border-white/10 public-card p-5">
           <h2 className="mb-4 text-sm font-bold text-white">Kết quả từng ván</h2>
           <div className="space-y-2">
-            {match.games.map(g => {
+            {games.map(g => {
               const winner = g.winnerId === match.teamA?._id ? match.teamA : match.teamB;
               return (
                 <div key={g._id} className="flex items-center justify-between rounded-lg border border-white/10/60 bg-muted/30 px-4 py-2.5">
@@ -136,7 +139,6 @@ export const MatchDetailPage = () => {
                   <span className="text-sm font-semibold text-white">
                     {winner?.name ?? 'TBD'} <span className="text-amber-400">thắng</span>
                   </span>
-                  {g.isProvisional && <span className="text-xs text-amber-500">Tạm thời</span>}
                 </div>
               );
             })}
@@ -144,7 +146,7 @@ export const MatchDetailPage = () => {
         </div>
       )}
 
-      {/* Recordings */}
+      {/* Recordings - commented out until we have recording data
       {(match.highlightUrl || match.youtubeUrl) && isDone && (
         <div className="rounded-xl border border-white/10 public-card p-5">
           <h2 className="mb-4 text-sm font-bold text-white">Bản ghi trận đấu</h2>
@@ -171,7 +173,7 @@ export const MatchDetailPage = () => {
             )}
           </div>
         </div>
-      )}
+      )} */}
 
       {/* Live notice */}
       {isLive && (

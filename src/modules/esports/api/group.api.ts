@@ -11,23 +11,23 @@ export const groupApi = {
    * BE trả về Group[] thẳng
    */
   list: (params?: ListGroupsParams) =>
-    http.get<Group[]>('/api/groups', { params }).then((r) => r.data),
+    http.get<Group[]>('/groups', { params }).then((r) => r.data),
 
   /**
    * Lấy chi tiết một bảng
    */
   getById: (id: string) =>
-    http.get<Group>(`/api/groups/${id}`).then((r) => r.data),
+    http.get<Group>(`/groups/${id}`).then((r) => r.data),
 
   /**
    * Lấy bảng kèm danh sách teams
    */
   getWithTeams: (id: string) =>
-    http.get<Group>(`/api/groups/${id}/with-teams`).then((r) => r.data),
+    http.get<Group>(`/groups/${id}/with-teams`).then((r) => r.data),
 
   /**
    * Lấy danh sách teams trong bảng
    */
   getTeams: (id: string) =>
-    http.get<Team[]>(`/api/groups/${id}/teams`).then((r) => r.data),
+    http.get<Team[]>(`/groups/${id}/teams`).then((r) => r.data),
 };

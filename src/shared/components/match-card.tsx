@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { Clock } from 'lucide-react';
 import type { Match } from '@/shared/types/esports.types';
 import { TeamAvatar } from './team-avatar';
@@ -26,7 +26,7 @@ const STATUS_STYLE: Record<string, { label: string; color: string; bg: string; b
 };
 
 export const MatchCard = ({ match, compact = false, className }: MatchCardProps) => {
-  const isLive = match.status === 'ongoing';
+  const isLive = match.status === 'live';
   const s = STATUS_STYLE[match.status] ?? STATUS_STYLE.scheduled;
 
   return (
@@ -55,7 +55,9 @@ export const MatchCard = ({ match, compact = false, className }: MatchCardProps)
     >
       {/* Header row */}
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="truncate text-[10px] text-slate-400">{match.round} · {match.format}</span>
+        <span className="truncate text-[10px] text-slate-400">
+          {typeof match.round === 'string' ? match.round : match.round?.name || 'Unknown'} · {match.format}
+        </span>
         {/* Status badge */}
         <span
           className="shrink-0 flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold"

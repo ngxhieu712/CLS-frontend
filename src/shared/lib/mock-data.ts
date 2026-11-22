@@ -1,4 +1,4 @@
-// ─── Mock data — thay bằng API call khi BE sẵn sàng ──────────────────────
+﻿// ─── Mock data — thay bằng API call khi BE sẵn sàng ──────────────────────
 import type { Group, Match, Team, Tournament, BracketSlot } from '@/shared/types/esports.types';
 
 export const MOCK_TEAMS: Team[] = [
@@ -69,7 +69,7 @@ const h = (delta: number) => new Date(now.getTime() + delta * 3600_000).toISOStr
 export const MOCK_MATCHES: Match[] = [
   // Đang đấu
   {
-    _id: 'm1', round: 'Vòng 3 — Bảng A', format: 'BO3', status: 'ongoing', scheduledAt: h(-1),
+    _id: 'm1', round: 'Vòng 3 — Bảng A', format: 'BO3', status: 'live', scheduledAt: h(-1),
     teamA: MOCK_TEAMS[0], teamB: MOCK_TEAMS[1], scoreA: 1, scoreB: 0, isProvisional: true,
     games: [{ _id: 'g1', gameNumber: 1, winnerId: 't1', isProvisional: true }],
     phase: 'group', groupId: 'g1',
@@ -86,7 +86,7 @@ export const MOCK_MATCHES: Match[] = [
   },
   // Chờ xác nhận
   {
-    _id: 'm4', round: 'Vòng 2 — Bảng D', format: 'BO3', status: 'pending_confirm', scheduledAt: h(-24),
+    _id: 'm4', round: 'Vòng 2 — Bảng D', format: 'BO3', status: 'submitted', scheduledAt: h(-24),
     teamA: MOCK_TEAMS[12], teamB: MOCK_TEAMS[13], scoreA: 2, scoreB: 1, isProvisional: true,
     games: [
       { _id: 'g1', gameNumber: 1, winnerId: 't13' },

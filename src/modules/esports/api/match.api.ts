@@ -16,23 +16,23 @@ export const matchApi = {
    * BE trả về Match[] thẳng, không có pagination
    */
   list: (params?: ListMatchesParams) =>
-    http.get<Match[]>('/api/matches', { params }).then((r) => r.data),
+    http.get<Match[]>('/matches', { params }).then((r) => r.data),
 
   /**
    * Lấy chi tiết một trận đấu
    */
   getById: (id: string) =>
-    http.get<Match>(`/api/matches/${id}`).then((r) => r.data),
+    http.get<Match>(`/matches/${id}`).then((r) => r.data),
 
   /**
    * Lấy chi tiết trận đấu kèm games
    */
   getWithGames: (id: string) =>
-    http.get<Match>(`/api/matches/${id}/with-games`).then((r) => r.data),
+    http.get<Match & { games: any[] }>(`/matches/${id}/with-games`).then((r) => r.data),
 
   /**
    * Lấy lịch thi đấu của một team
    */
   getTeamSchedule: (teamId: string) =>
-    http.get<Match[]>(`/api/matches/team/${teamId}/schedule`).then((r) => r.data),
+    http.get<Match[]>(`/matches/team/${teamId}/schedule`).then((r) => r.data),
 };

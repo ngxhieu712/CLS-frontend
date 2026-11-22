@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Play, Send, AlertCircle, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
@@ -12,10 +12,10 @@ export const MatchControlPage = () => {
   const { id } = useParams<{ id: string }>();
   const match = MOCK_MATCHES.find(m => m._id === id) ?? MOCK_MATCHES[0];
 
-  const [started, setStarted] = useState(match.status === 'ongoing');
+  const [started, setStarted] = useState(match.status === 'live');
   const [games, setGames] = useState<GameEntry[]>([]);
   const [note, setNote] = useState('');
-  const [submitted, setSubmitted] = useState(match.status === 'pending_confirm' || match.status === 'confirmed');
+  const [submitted, setSubmitted] = useState(match.status === 'submitted' || match.status === 'confirmed');
 
   const maxGames = match.format === 'BO1' ? 1 : match.format === 'BO3' ? 3 : 5;
   const winsNeeded = Math.ceil(maxGames / 2);
@@ -50,7 +50,7 @@ export const MatchControlPage = () => {
       <div className="rounded-2xl border border-border bg-card p-6">
         <div className="mb-4 flex items-center justify-between">
           <p className="text-xs font-semibold text-muted-foreground">{match.round} · {match.format}</p>
-          <MatchStatusBadge status={submitted ? 'pending_confirm' : started ? 'ongoing' : 'scheduled'} />
+          <MatchStatusBadge status={submitted ? 'submitted' : started ? 'live' : 'scheduled'} />
         </div>
         <div className="flex items-center justify-between gap-4">
           <div className="flex flex-1 flex-col items-center gap-2 text-center">

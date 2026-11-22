@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowRight, CalendarDays, ClipboardList, Clock3, Plus, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -10,11 +10,11 @@ import type { Match } from '@/shared/types/esports.types';
 
 // Trận đấu, bảng xếp hạng vẫn là dữ liệu mẫu cho tới khi có API lịch đấu; hồ sơ đội lấy từ API thật.
 const groupMatches = MOCK_MATCHES.filter(({ phase }) => phase === 'group');
-const playedGroupMatches = groupMatches.filter(({ status }) => status === 'confirmed' || status === 'pending_confirm').length;
+const playedGroupMatches = groupMatches.filter(({ status }) => status === 'confirmed' || status === 'submitted').length;
 const groupProgress = groupMatches.length ? Math.round((playedGroupMatches / groupMatches.length) * 100) : 0;
 const confirmedMatches = MOCK_MATCHES.filter(({ status }) => status === 'confirmed').length;
-const pendingConfirm = MOCK_MATCHES.filter(({ status }) => status === 'pending_confirm');
-const liveMatch = MOCK_MATCHES.find(({ status }) => status === 'ongoing');
+const pendingConfirm = MOCK_MATCHES.filter(({ status }) => status === 'submitted');
+const liveMatch = MOCK_MATCHES.find(({ status }) => status === 'live');
 const totalSlots = MOCK_TOURNAMENT.groupCount * MOCK_TOURNAMENT.teamsPerGroup;
 
 const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString();
@@ -327,8 +327,8 @@ function LiveBadge() {
 
 function ScheduleStatus({ match }: { match: Match }) {
   const pill = 'shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold';
-  if (match.status === 'ongoing') return <span className={cn(pill, 'bg-red-500/12 text-red-600 dark:text-red-300')}>Đang đấu</span>;
-  if (match.status === 'pending_confirm') return <span className={cn(pill, 'bg-amber-500/14 text-amber-700 dark:text-amber-400')}>Chờ xác nhận</span>;
+  if (match.status === 'live') return <span className={cn(pill, 'bg-red-500/12 text-red-600 dark:text-red-300')}>Đang đấu</span>;
+  if (match.status === 'submitted') return <span className={cn(pill, 'bg-amber-500/14 text-amber-700 dark:text-amber-400')}>Chờ xác nhận</span>;
   if (match.status === 'confirmed') return <span className={cn(pill, 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400')}>Đã xong</span>;
   return <span className={cn(pill, 'bg-blue-500/12 text-blue-700 dark:text-blue-300')}>Sắp diễn ra</span>;
 }

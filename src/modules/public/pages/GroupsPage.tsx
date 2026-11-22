@@ -1,7 +1,7 @@
 ﻿import { useState } from 'react';
-import { MOCK_GROUPS, MOCK_MATCHES } from '@/shared/lib/mock-data';
 import { PublicSidebar } from '@/shared/components/public-sidebar';
-import type { Group } from '@/shared/types/esports.types';
+import { LoadingState } from '@/shared/components/loading-state';
+import { useGroups, useMatches, useGroupStandings, useActiveTournament } from '@/modules/esports';
 
 // ─── Small logo ──────────────────────────────────────────────────────────────
 function SmallLogo({ name, tag, logoUrl }: { name: string; tag: string; logoUrl?: string }) {
@@ -18,15 +18,25 @@ function SmallLogo({ name, tag, logoUrl }: { name: string; tag: string; logoUrl?
 }
 
 // ─── Standings table ─────────────────────────────────────────────────────────
-function StandingsTable({ group }: { group: Group }) {
+function StandingsTable({ groupId, groupName, advanceCount }: { groupId: string; groupName: string; advanceCount?: number }) {
+  const { data: standings = [], isLoading } = useGroupStandings(groupId);
+
+  if (isLoading) {
+    return (
+      <div className="rounded-xl overflow-hidden" style={{ background: '#0d1424', border: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="p-4 text-center text-sm text-slate-400">Đang tải BXH...</div>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-xl overflow-hidden" style={{ background: '#0d1424', border: '1px solid rgba(255,255,255,0.07)' }}>
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-2.5"
         style={{ background: 'rgba(0,0,0,0.2)', borderBottom: '1px solid rgba(245,158,11,0.12)', borderLeft: '3px solid #f59e0b' }}>
-        <p className="text-sm font-bold text-white">{group.name}</p>
+        <p className="text-sm font-bold text-white">{groupName}</p>
         <span className="text-[9px] font-bold text-amber-500 uppercase tracking-widest">
-          {group.standings.filter(r => r.advance).length} đội đi tiếp
+          {advanceCount ? `${advanceCount} đội đi tiếp` : ''}
         </span>
       </div>
 
@@ -42,25 +52,26 @@ function StandingsTable({ group }: { group: Group }) {
       </div>
 
       {/* Rows */}
-      {group.standings.map(row => {
-        const total = row.wins + row.losses;
+      {standings.map(row => {
+        const total = row.played;
         const wr    = total > 0 ? Math.round((row.wins / total) * 100) : 0;
+        const advances = advanceCount && row.rank <= advanceCount;
         return (
-          <div key={row.teamId}
+          <div key={row.team._id}
             className="grid gap-1 items-center px-4 py-2.5 transition-colors hover:bg-white/[0.02]"
             style={{
               gridTemplateColumns: '1.5rem 1fr 4rem 3rem 3rem 3rem 3.5rem',
               borderBottom: '1px solid rgba(255,255,255,0.04)',
-              background: row.advance ? 'rgba(245,158,11,0.02)' : 'transparent',
+              background: advances ? 'rgba(245,158,11,0.02)' : 'transparent',
             }}
           >
-            <span className="text-xs font-bold" style={{ color: row.advance ? '#f59e0b' : '#64748b' }}>{row.rank}</span>
+            <span className="text-xs font-bold" style={{ color: advances ? '#f59e0b' : '#64748b' }}>{row.rank}</span>
 
             {/* Team with logo */}
             <div className="flex items-center gap-2 min-w-0">
-              <SmallLogo name={row.teamName} tag={row.teamTag} logoUrl={row.logoUrl} />
-              <span className="truncate text-xs font-medium" style={{ color: row.advance ? '#e2e8f0' : '#64748b' }}>
-                {row.teamName}
+              <SmallLogo name={row.team.name} tag={row.team.tag} logoUrl={row.team.logo} />
+              <span className="truncate text-xs font-medium" style={{ color: advances ? '#e2e8f0' : '#64748b' }}>
+                {row.team.name}
               </span>
             </div>
 
@@ -69,8 +80,8 @@ function StandingsTable({ group }: { group: Group }) {
               <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
                 <div className="h-full rounded-full" style={{
                   width: `${wr}%`,
-                  background: row.advance ? 'linear-gradient(90deg, #f59e0b, #d97706)' : 'rgba(100,116,139,0.4)',
-                  boxShadow: row.advance ? '0 0 4px rgba(245,158,11,0.4)' : 'none',
+                  background: advances ? 'linear-gradient(90deg, #f59e0b, #d97706)' : 'rgba(100,116,139,0.4)',
+                  boxShadow: advances ? '0 0 4px rgba(245,158,11,0.4)' : 'none',
                 }} />
               </div>
               <span className="text-[9px] tabular-nums" style={{ color: '#94a3b8' }}>{wr}%</span>
@@ -78,10 +89,10 @@ function StandingsTable({ group }: { group: Group }) {
 
             <span className="text-center text-xs text-emerald-400 tabular-nums">{row.wins}</span>
             <span className="text-center text-xs text-red-400/60 tabular-nums">{row.losses}</span>
-            <span className="text-center text-xs text-slate-500 tabular-nums">{row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}</span>
+            <span className="text-center text-xs text-slate-500 tabular-nums">{row.mapDiff > 0 ? `+${row.mapDiff}` : row.mapDiff}</span>
             <span className="text-right">
               <span className="inline-block rounded-full px-2 py-0.5 text-xs font-bold tabular-nums"
-                style={row.advance
+                style={advances
                   ? { background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)', boxShadow: '0 0 6px rgba(245,158,11,0.2)' }
                   : { color: '#64748b' }}>
                 {row.points}
@@ -95,23 +106,24 @@ function StandingsTable({ group }: { group: Group }) {
       <div className="flex items-center gap-2 px-4 py-2 text-[9px] text-slate-400"
         style={{ borderTop: '1px solid rgba(255,255,255,0.04)' }}>
         <span className="size-2 rounded-full bg-amber-500 shrink-0" />
-        Đi tiếp vào vòng playoff · T = Thắng · B = Thua
+        Đi tiếp vào vòng playoff · Win = Thắng · Thua = Thua · HS = Hiệu số
       </div>
     </div>
   );
 }
 
 // ─── Upcoming match row (compact) ────────────────────────────────────────────
-function UpcomingRow({ match }: { match: ReturnType<typeof MOCK_MATCHES.filter>[0] }) {
+function UpcomingRow({ match }: { match: any }) {
   const [errA, setErrA] = useState(false);
   const [errB, setErrB] = useState(false);
-  const timeStr = new Date(match.scheduledAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-  const dateStr = new Date(match.scheduledAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+  const timeStr = match.scheduledAt ? new Date(match.scheduledAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : '';
+  const dateStr = match.scheduledAt ? new Date(match.scheduledAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) : '';
+  const groupName = match.group?.name || 'TBD';
 
   return (
     <div className="flex items-center gap-3 py-2 text-xs"
       style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-      <span className="text-[10px] text-slate-400 w-20 shrink-0">{timeStr} · Bảng B</span>
+      <span className="text-[10px] text-slate-400 w-20 shrink-0">{timeStr} · {groupName}</span>
 
       <div className="flex items-center gap-1.5 flex-1 justify-end">
         <span className="text-slate-300 truncate">{match.teamA?.name ?? 'TBD'}</span>
@@ -135,16 +147,43 @@ function UpcomingRow({ match }: { match: ReturnType<typeof MOCK_MATCHES.filter>[
         <span className="text-slate-300 truncate">{match.teamB?.name ?? 'TBD'}</span>
       </div>
 
-      <span className="text-[10px] text-slate-400 w-20 text-right shrink-0">{dateStr} · Bảng A</span>
+      <span className="text-[10px] text-slate-400 w-20 text-right shrink-0">{dateStr}</span>
     </div>
   );
 }
 
 // ─── GroupsPage ──────────────────────────────────────────────────────────────
 export const GroupsPage = () => {
-  const [activeGroup, setActiveGroup] = useState(MOCK_GROUPS[0]._id);
-  const group = MOCK_GROUPS.find(g => g._id === activeGroup)!;
-  const groupMatches = MOCK_MATCHES.filter(m => m.phase === 'group').slice(0, 6);
+  // Fetch data
+  const { data: groups = [], isLoading: groupsLoading } = useGroups();
+  const { data: allMatches = [], isLoading: matchesLoading } = useMatches();
+  const { data: tournament } = useActiveTournament();
+
+  const [activeGroupId, setActiveGroupId] = useState<string>('');
+
+  // Set default active group
+  if (!activeGroupId && groups.length > 0) {
+    setActiveGroupId(groups[0]._id);
+  }
+
+  // Loading state
+  if (groupsLoading || matchesLoading) {
+    return (
+      <div className="flex gap-5 items-start">
+        <div className="flex-1">
+          <LoadingState />
+        </div>
+        <PublicSidebar />
+      </div>
+    );
+  }
+
+  const activeGroup = groups.find(g => g._id === activeGroupId) || groups[0];
+  
+  // Filter group matches (scheduled/live only)
+  const groupMatches = allMatches
+    .filter(m => m.groupId && (m.status === 'scheduled' || m.status === 'live'))
+    .slice(0, 6);
 
   return (
     <div className="flex gap-5 items-start">
@@ -162,11 +201,11 @@ export const GroupsPage = () => {
         {/* Group tabs */}
         <div className="flex gap-1 rounded-lg overflow-hidden p-1"
           style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
-          {MOCK_GROUPS.map(g => (
+          {groups.map(g => (
             <button key={g._id}
-              onClick={() => setActiveGroup(g._id)}
+              onClick={() => setActiveGroupId(g._id)}
               className="flex-1 py-1.5 text-xs font-bold uppercase tracking-wider rounded-md transition-all cursor-pointer"
-              style={g._id === activeGroup
+              style={g._id === activeGroupId
                 ? { background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)' }
                 : { color: '#64748b' }
               }
@@ -175,7 +214,13 @@ export const GroupsPage = () => {
         </div>
 
         {/* Standings */}
-        <StandingsTable group={group} />
+        {activeGroup && (
+          <StandingsTable 
+            groupId={activeGroup._id}
+            groupName={activeGroup.name}
+            advanceCount={tournament?.advanceCount}
+          />
+        )}
 
         {/* Upcoming matches section */}
         <div className="rounded-xl overflow-hidden" style={{ background: '#0d1424', border: '1px solid rgba(255,255,255,0.07)' }}>
