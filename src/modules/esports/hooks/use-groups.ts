@@ -14,6 +14,7 @@ export const groupKeys = {
 
 /**
  * Hook để lấy danh sách các bảng đấu
+ * BE trả về Group[] thẳng
  */
 export const useGroups = (params?: ListGroupsParams) => {
   return useQuery({

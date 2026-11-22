@@ -2,29 +2,21 @@ import { http } from '@/shared/api/http';
 import type { Match } from '@/shared/types/esports.types';
 
 export interface ListMatchesParams {
-  page?: number;
-  limit?: number;
+  round?: string;
+  group?: string;
+  team?: string;
   status?: string;
-  phase?: 'group' | 'playoff';
-  groupId?: string;
-  roundId?: string;
-  teamId?: string;
-}
-
-export interface ListMatchesResponse {
-  items: Match[];
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
+  startDate?: string;
+  endDate?: string;
 }
 
 export const matchApi = {
   /**
-   * Lấy danh sách trận đấu với filter và pagination
+   * Lấy danh sách trận đấu với filter
+   * BE trả về Match[] thẳng, không có pagination
    */
   list: (params?: ListMatchesParams) =>
-    http.get<ListMatchesResponse>('/api/matches', { params }).then((r) => r.data),
+    http.get<Match[]>('/api/matches', { params }).then((r) => r.data),
 
   /**
    * Lấy chi tiết một trận đấu

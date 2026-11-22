@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MOCK_MATCHES } from '@/shared/lib/mock-data';
 import { PublicSidebar } from '@/shared/components/public-sidebar';
+import { LoadingState } from '@/shared/components/loading-state';
+import { useMatches } from '@/modules/esports';
 import type { Match, MatchStatus } from '@/shared/types/esports.types';
 
 // ─── Team logo circle — viền trắng mỏng, background tối ────────────────────
@@ -110,12 +111,31 @@ const ROUND_FILTERS = ['Vòng Thua', 'Vòng Quarter', 'Vòng Semi', 'Vòng Marte
 
 export const SchedulePage = () => {
   const [statusFilter, setStatusFilter] = useState<MatchStatus | 'all'>('all');
+  
+  // Fetch matches from API
+  const { data: allMatches = [], isLoading } = useMatches();
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="flex gap-5 items-start">
+        <div className="flex-1">
+          <LoadingState />
+        </div>
+        <PublicSidebar />
+      </div>
+    );
+  }
+
   // Date pills từ dữ liệu thật
   const datePills = [...new Set(
-    MOCK_MATCHES.map(m => new Date(m.scheduledAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }))
+    allMatches
+      .filter(m => m.scheduledAt)
+      .map(m => new Date(m.scheduledAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }))
   )].slice(0, 8);
 
-  const filtered = MOCK_MATCHES.filter(m => {
+  // Filter matches
+  const filtered = allMatches.filter(m => {
     if (statusFilter !== 'all' && m.status !== statusFilter) return false;
     return true;
   });
@@ -123,6 +143,7 @@ export const SchedulePage = () => {
   // Group by date
   const byDate: Record<string, Match[]> = {};
   filtered.forEach(m => {
+    if (!m.scheduledAt) return;
     const d = new Date(m.scheduledAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
     byDate[d] = [...(byDate[d] ?? []), m];
   });

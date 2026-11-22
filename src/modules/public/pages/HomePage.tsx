@@ -1,26 +1,18 @@
 import { ArrowRight, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { TeamAvatar } from '@/shared/components/team-avatar';
-import { MOCK_GROUPS, MOCK_MATCHES, MOCK_TOURNAMENT } from '@/shared/lib/mock-data';
 import { cn } from '@/shared/lib/utils';
+import { LoadingState } from '@/shared/components/loading-state';
+import { useLiveMatch, useUpcomingMatches, useRecentResults } from '@/modules/esports';
+import { useActiveTournament, useGroups } from '@/modules/esports';
 import type { Match, Team } from '@/shared/types/esports.types';
 
 const GAMES_IN = { BO1: 1, BO3: 3, BO5: 5 } as const;
 
-const liveMatch = MOCK_MATCHES.find((match) => match.status === 'ongoing');
-const upcoming = MOCK_MATCHES
-  .filter((match) => match.status === 'scheduled' && match.teamA && match.teamB)
-  .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
-const latestResult = MOCK_MATCHES
-  .filter((match) => match.status === 'confirmed' || match.status === 'pending_confirm')
-  .sort((a, b) => b.scheduledAt.localeCompare(a.scheduledAt))[0];
-// Trận nổi bật: đang đấu, nếu không có thì trận sắp tới gần nhất.
-const featured = liveMatch ?? upcoming[0];
-const highlights = MOCK_MATCHES.filter((match) => match.highlightUrl || match.youtubeUrl).slice(0, 3);
-
-const rankOf = (team?: Team) => {
-  for (const group of MOCK_GROUPS) {
-    const row = group.standings.find(({ teamId }) => teamId === team?._id);
+const rankOf = (team?: Team, groups?: any[]) => {
+  if (!groups || !team) return undefined;
+  for (const group of groups) {
+    const row = group.standings?.find((s: any) => s.teamId === team._id);
     if (row) return `#${row.rank} ${group.name}`;
   }
   return undefined;
@@ -32,17 +24,38 @@ const when = (iso: string) => {
   return date.toDateString() === new Date().toDateString() ? `Hôm nay · ${time}` : `${date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })} · ${time}`;
 };
 
-export const HomePage = () => (
-  <div className="space-y-14">
+export const HomePage = () => {
+  // Fetch data from API
+  const { data: tournament, isLoading: tournamentLoading } = useActiveTournament();
+  const { data: liveMatch, isLoading: liveLoading } = useLiveMatch();
+  const { data: upcomingMatches = [], isLoading: upcomingLoading } = useUpcomingMatches(10);
+  const { data: recentMatches = [] } = useRecentResults(1);
+  const { data: groups = [], isLoading: groupsLoading } = useGroups();
+
+  // Loading state
+  if (tournamentLoading || liveLoading || upcomingLoading || groupsLoading) {
+    return <LoadingState />;
+  }
+
+  // Derived data
+  const latestResult = recentMatches[0];
+  const featured = liveMatch ?? upcomingMatches[0];
+  const upcoming = upcomingMatches.filter(m => m.teamA && m.teamB);
+  
+  // TODO: highlights cần BE endpoint riêng hoặc filter matches có highlightUrl
+  const highlights: Match[] = [];
+
+  return (
+    <div className="space-y-14">
     {/* ── Hero ─────────────────────────────────────────────────── */}
     <section className="flex flex-wrap items-center gap-10 py-4">
       <div className="min-w-0 flex-[1_1_420px]">
         <span className="inline-flex rounded-full border px-3 py-1 text-xs font-semibold text-muted-foreground">
-          {MOCK_TOURNAMENT.groupCount * MOCK_TOURNAMENT.teamsPerGroup} đội · {MOCK_TOURNAMENT.groupCount} bảng · {MOCK_TOURNAMENT.format}
+          {tournament ? `${groups.length * 4} đội · ${groups.length} bảng` : 'Đang tải...'}
         </span>
         <h1 className="mt-5 text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl">
           Champion League
-          <span className="block text-primary">{MOCK_TOURNAMENT.name.replace('Champion League ', '')}</span>
+          <span className="block text-primary">{tournament?.name?.replace('Champion League ', '') ?? 'Season 1'}</span>
         </h1>
         <p className="mt-4 max-w-[480px] text-base leading-relaxed text-muted-foreground">
           Theo dõi trực tiếp tỉ số, lịch thi đấu và bảng xếp hạng của giải đấu esports.
@@ -61,7 +74,7 @@ export const HomePage = () => (
         </div>
       </div>
 
-      {featured && <FeaturedMatch match={featured} />}
+      {featured && <FeaturedMatch match={featured} groups={groups} />}
     </section>
 
     {/* ── Upcoming ─────────────────────────────────────────────── */}
@@ -79,22 +92,22 @@ export const HomePage = () => (
       <SectionHead
         id="groups-title"
         title="Vòng bảng"
-        subtitle={`${MOCK_TOURNAMENT.advanceCount} đội đầu mỗi bảng vào Playoff`}
+        subtitle={tournament ? `${tournament.advanceCount} đội đầu mỗi bảng vào Playoff` : ''}
         link={{ to: '/groups', label: 'Xem đầy đủ' }}
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {MOCK_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group._id} className="overflow-hidden rounded-2xl border bg-card">
             <h3 className="border-b px-[18px] py-3.5 font-extrabold">{group.name}</h3>
             <ol>
-              {group.standings.slice(0, MOCK_TOURNAMENT.teamsPerGroup).map((row, index) => {
-                const advances = index < MOCK_TOURNAMENT.advanceCount;
+              {group.standings?.slice(0, 4).map((row: any, index: number) => {
+                const advances = tournament && index < tournament.advanceCount;
                 return (
                   <li
                     key={row.teamId}
                     className={cn(
                       'flex items-center gap-3 px-[18px] py-2.5',
-                      index === MOCK_TOURNAMENT.advanceCount - 1 && 'border-b border-dashed',
+                      tournament && index === tournament.advanceCount - 1 && 'border-b border-dashed',
                       !advances && 'text-muted-foreground',
                     )}
                   >
@@ -137,7 +150,8 @@ export const HomePage = () => (
       </section>
     )}
   </div>
-);
+  );
+};
 
 function SectionHead({ id, title, subtitle, link }: { id: string; title: string; subtitle?: string; link?: { to: string; label: string } }) {
   return (
@@ -155,15 +169,15 @@ function SectionHead({ id, title, subtitle, link }: { id: string; title: string;
   );
 }
 
-function FeaturedMatch({ match }: { match: Match }) {
+function FeaturedMatch({ match, groups }: { match: Match; groups: any[] }) {
   const isLive = match.status === 'ongoing';
   const slots = Array.from({ length: GAMES_IN[match.format] }, (_, index) => {
-    const game = match.games.find(({ gameNumber }) => gameNumber === index + 1);
+    const game = match.games?.find((g: any) => g.gameNumber === index + 1);
     if (game?.winnerId) {
       const winner = game.winnerId === match.teamA?._id ? match.teamA : match.teamB;
       return { label: `Ván ${index + 1}`, value: `${winner?.name ?? '?'} thắng`, current: false };
     }
-    const current = isLive && index === match.games.length;
+    const current = isLive && index === (match.games?.length || 0);
     return { label: `Ván ${index + 1}`, value: current ? 'Đang đấu' : '—', current };
   });
 
@@ -184,13 +198,13 @@ function FeaturedMatch({ match }: { match: Match }) {
         <span className="text-xs text-muted-foreground">{match.round} · {match.format}</span>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-[22px] py-9 text-center">
-        <FeaturedTeam team={match.teamA} />
+        <FeaturedTeam team={match.teamA} groups={groups} />
         <div>
           <p className="text-5xl font-black tabular-nums tracking-wide sm:text-[56px]">
             {match.scoreA ?? 0}<span className="px-2.5 text-muted-foreground/40">:</span>{match.scoreB ?? 0}
           </p>
         </div>
-        <FeaturedTeam team={match.teamB} />
+        <FeaturedTeam team={match.teamB} groups={groups} />
       </div>
       <div className="grid border-t" style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0, 1fr))` }}>
         {slots.map((slot) => (
@@ -204,8 +218,8 @@ function FeaturedMatch({ match }: { match: Match }) {
   );
 }
 
-function FeaturedTeam({ team }: { team?: Team }) {
-  const rank = rankOf(team);
+function FeaturedTeam({ team, groups }: { team?: Team; groups: any[] }) {
+  const rank = rankOf(team, groups);
   return (
     <div className="flex min-w-0 flex-col items-center gap-3">
       <TeamAvatar name={team?.name ?? 'TBD'} tag={team?.tag ?? '?'} logoUrl={team?.logoUrl} size="xl" />

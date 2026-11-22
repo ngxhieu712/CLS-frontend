@@ -2,25 +2,16 @@ import { http } from '@/shared/api/http';
 import type { Group, Team } from '@/shared/types/esports.types';
 
 export interface ListGroupsParams {
-  page?: number;
-  limit?: number;
-  tournamentId?: string;
-}
-
-export interface ListGroupsResponse {
-  items: Group[];
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
+  tournament?: string;
 }
 
 export const groupApi = {
   /**
    * Lấy danh sách các bảng đấu
+   * BE trả về Group[] thẳng
    */
   list: (params?: ListGroupsParams) =>
-    http.get<ListGroupsResponse>('/api/groups', { params }).then((r) => r.data),
+    http.get<Group[]>('/api/groups', { params }).then((r) => r.data),
 
   /**
    * Lấy chi tiết một bảng

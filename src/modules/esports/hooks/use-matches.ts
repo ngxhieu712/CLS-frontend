@@ -14,11 +14,16 @@ export const matchKeys = {
 
 /**
  * Hook để lấy danh sách trận đấu với filter
+ * BE trả về array thẳng, không có pagination
  */
 export const useMatches = (params?: ListMatchesParams) => {
   return useQuery({
     queryKey: matchKeys.list(params),
-    queryFn: () => matchApi.list(params),
+    queryFn: async () => {
+      // BE trả về Match[], cần wrap để tương thích với pagination structure nếu có
+      const items = await matchApi.list(params);
+      return items;
+    },
   });
 };
 
@@ -60,8 +65,11 @@ export const useTeamSchedule = (teamId: string) => {
  */
 export const useLiveMatch = () => {
   return useQuery({
-    queryKey: matchKeys.list({ status: 'live', limit: 1 }),
-    queryFn: () => matchApi.list({ status: 'live', limit: 1 }),
+    queryKey: matchKeys.list({ status: 'live' }),
+    queryFn: async () => {
+      const matches = await matchApi.list({ status: 'live' });
+      return matches[0] || null; // Trả về trận đầu tiên hoặc null
+    },
     // Refetch mỗi 30s để cập nhật trận LIVE
     refetchInterval: 30000,
   });
@@ -72,8 +80,11 @@ export const useLiveMatch = () => {
  */
 export const useUpcomingMatches = (limit = 10) => {
   return useQuery({
-    queryKey: matchKeys.list({ status: 'scheduled', limit }),
-    queryFn: () => matchApi.list({ status: 'scheduled', limit }),
+    queryKey: matchKeys.list({ status: 'scheduled' }),
+    queryFn: async () => {
+      const matches = await matchApi.list({ status: 'scheduled' });
+      return matches.slice(0, limit); // Client-side limit
+    },
   });
 };
 
@@ -82,7 +93,10 @@ export const useUpcomingMatches = (limit = 10) => {
  */
 export const useRecentResults = (limit = 5) => {
   return useQuery({
-    queryKey: matchKeys.list({ status: 'confirmed', limit }),
-    queryFn: () => matchApi.list({ status: 'confirmed', limit }),
+    queryKey: matchKeys.list({ status: 'confirmed' }),
+    queryFn: async () => {
+      const matches = await matchApi.list({ status: 'confirmed' });
+      return matches.slice(0, limit); // Client-side limit
+    },
   });
 };
