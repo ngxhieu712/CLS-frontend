@@ -30,8 +30,19 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string; 
 
 // ─── Single match row ────────────────────────────────────────────────────────
 function MatchRow({ match }: { match: Match }) {
-  const isLive  = match.status === 'live';
-  const s       = STATUS_CONFIG[match.status] ?? STATUS_CONFIG.scheduled;
+  // Auto-detect status based on time
+  const now = Date.now();
+  const scheduledTime = new Date(match.scheduledAt).getTime();
+  const hoursSinceScheduled = (now - scheduledTime) / (1000 * 60 * 60);
+  
+  // Nếu status='live' nhưng đã qua >3 giờ → coi như pending/completed
+  let displayStatus = match.status;
+  if (match.status === 'live' && hoursSinceScheduled > 3) {
+    displayStatus = match.winnerId ? 'confirmed' : 'submitted';
+  }
+  
+  const isLive  = displayStatus === 'live';
+  const s       = STATUS_CONFIG[displayStatus] ?? STATUS_CONFIG.scheduled;
   const date    = new Date(match.scheduledAt);
   const dateStr = date.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
   const timeStr = date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });

@@ -54,12 +54,14 @@ export interface GameResult {
 
 export interface Match {
   _id: string;
-  round: string; // "Vòng 1", "Tứ kết", ...
+  round: string | { _id: string; name: string; type: string; order: number; maxGames: number }; // string or populated Round
   format: RoundFormat;
   status: MatchStatus;
   scheduledAt: string; // ISO
   teamA?: Team;
   teamB?: Team;
+  teamALabel?: string; // Label when team not determined yet
+  teamBLabel?: string;
   scoreA?: number; // số ván thắng
   scoreB?: number;
   isProvisional?: boolean; // tỉ số tạm thời chưa xác nhận

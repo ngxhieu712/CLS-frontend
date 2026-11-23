@@ -3,6 +3,7 @@ import { Upload, Link2, Play, Eye, CheckCircle, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { MOCK_MATCHES } from '@/shared/lib/mock-data';
 import { RecordingStatusBadge } from '@/shared/components/status-badge';
+import { getRoundName } from '@/shared/lib/match-helpers';
 import type { RecordingStatus } from '@/shared/types/esports.types';
 
 
@@ -93,7 +94,7 @@ export const RecordingManagerPage = () => {
               <div className="flex items-center justify-between gap-4 px-4 py-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-xs text-muted-foreground">{m.round} · {m.format}</span>
+                    <span className="text-xs text-muted-foreground">{getRoundName(m.round)} · {m.format}</span>
                     <RecordingStatusBadge status={status} />
                   </div>
                   <div className="flex items-center gap-2 text-sm">

@@ -5,12 +5,15 @@ import { toast } from 'sonner';
 import { MOCK_MATCHES } from '@/shared/lib/mock-data';
 import { MatchStatusBadge } from '@/shared/components/status-badge';
 import { TeamAvatar } from '@/shared/components/team-avatar';
+import { getRoundName } from '@/shared/lib/match-helpers';
+import { useUpdateMatchStatus } from '@/modules/esports/hooks/use-admin-matches';
 
 type GameEntry = { gameNumber: number; winnerId: string; note: string };
 
 export const MatchControlPage = () => {
   const { id } = useParams<{ id: string }>();
   const match = MOCK_MATCHES.find(m => m._id === id) ?? MOCK_MATCHES[0];
+  const updateStatusMutation = useUpdateMatchStatus();
 
   const [started, setStarted] = useState(match.status === 'live');
   const [games, setGames] = useState<GameEntry[]>([]);
@@ -34,10 +37,18 @@ export const MatchControlPage = () => {
     setGames(prev => prev.slice(0, -1));
   };
 
-  const submitResult = () => {
+  const submitResult = async () => {
     if (!matchOver) return toast.error('Chưa có đội nào thắng đủ ván');
-    setSubmitted(true);
-    toast.success('Đã gửi kết quả lên admin. Chờ xác nhận.');
+    
+    try {
+      await updateStatusMutation.mutateAsync({
+        id: match._id,
+        input: { status: 'submitted' }
+      });
+      setSubmitted(true);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Gửi kết quả thất bại');
+    }
   };
 
   return (
@@ -49,7 +60,7 @@ export const MatchControlPage = () => {
       {/* Match header */}
       <div className="rounded-2xl border border-border bg-card p-6">
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-xs font-semibold text-muted-foreground">{match.round} · {match.format}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{getRoundName(match.round)} · {match.format}</p>
           <MatchStatusBadge status={submitted ? 'submitted' : started ? 'live' : 'scheduled'} />
         </div>
         <div className="flex items-center justify-between gap-4">
@@ -77,10 +88,21 @@ export const MatchControlPage = () => {
         <>
           {!started ? (
             <button
-              onClick={() => setStarted(true)}
+              onClick={async () => {
+                try {
+                  await updateStatusMutation.mutateAsync({
+                    id: match._id,
+                    input: { status: 'live' }
+                  });
+                  setStarted(true);
+                } catch (error: any) {
+                  toast.error(error.response?.data?.message || 'Không thể bắt đầu trận');
+                }
+              }}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 py-3 text-sm font-bold text-black hover:opacity-90 cursor-pointer"
+              disabled={updateStatusMutation.isPending}
             >
-              <Play className="size-4" /> Bắt đầu trận
+              <Play className="size-4" /> {updateStatusMutation.isPending ? 'Đang xử lý...' : 'Bắt đầu trận'}
             </button>
           ) : (
             <div className="space-y-4">

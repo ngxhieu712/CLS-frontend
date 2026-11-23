@@ -6,6 +6,7 @@ import { usePendingTeams } from '@/modules/admin/hooks/use-admin';
 import { TeamAvatar } from '@/shared/components/team-avatar';
 import { MOCK_GROUPS, MOCK_MATCHES, MOCK_TEAMS, MOCK_TOURNAMENT } from '@/shared/lib/mock-data';
 import { cn } from '@/shared/lib/utils';
+import { getRoundName } from '@/shared/lib/match-helpers';
 import type { Match } from '@/shared/types/esports.types';
 
 // Trận đấu, bảng xếp hạng vẫn là dữ liệu mẫu cho tới khi có API lịch đấu; hồ sơ đội lấy từ API thật.
@@ -121,7 +122,7 @@ export const AdminDashboardPage = () => {
             {pendingConfirm.map((match) => (
               <TaskRow key={match._id} icon={Clock3} tone="rose"
                 title={`${match.teamA?.name ?? 'TBD'} ${match.scoreA ?? 0} : ${match.scoreB ?? 0} ${match.teamB?.name ?? 'TBD'}`}
-                detail={`Kết quả chờ xác nhận · ${match.round}`}
+                detail={`Kết quả chờ xác nhận · ${getRoundName(match.round)}`}
                 action={<Link to={`/admin/schedule?review=${match._id}`} className={primaryButton}>Xác nhận</Link>} />
             ))}
             {pendingTeams.slice(0, 4).map((team) => (
@@ -154,7 +155,7 @@ export const AdminDashboardPage = () => {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-5 py-3.5">
                 <span className="text-xs text-muted-foreground">
-                  {liveMatch.round}{liveMatch.refereeName && ` · Trọng tài: ${liveMatch.refereeName}`}
+                  {getRoundName(liveMatch.round)}{liveMatch.refereeName && ` · Trọng tài: ${liveMatch.refereeName}`}
                 </span>
                 <Link to={`/matches/${liveMatch._id}`} className="inline-flex items-center gap-1 text-[13px] font-semibold text-primary hover:underline">
                   Theo dõi trận <ArrowRight className="size-3.5" />

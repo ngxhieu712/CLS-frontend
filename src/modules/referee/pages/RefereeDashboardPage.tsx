@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MOCK_MATCHES } from '@/shared/lib/mock-data';
 import { MatchStatusBadge } from '@/shared/components/status-badge';
 import { StatCard } from '@/shared/components/stat-card';
+import { getRoundName } from '@/shared/lib/match-helpers';
 
 // Giả sử trọng tài được phân công các trận có trạng thái đặc biệt
 const assignedMatches = MOCK_MATCHES.slice(0, 5);
@@ -33,7 +34,7 @@ export const RefereeDashboardPage = () => (
           <div key={m._id} className="flex items-center justify-between gap-4 px-4 py-4">
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs text-muted-foreground">{m.round}</span>
+                <span className="text-xs text-muted-foreground">{getRoundName(m.round)}</span>
                 <MatchStatusBadge status={m.status} />
               </div>
               <div className="flex items-center gap-3">
@@ -70,7 +71,7 @@ export const RefereeDashboardPage = () => (
           <div key={m._id} className="flex items-center justify-between gap-4 px-4 py-3">
             <div>
               <p className="text-sm text-foreground">{m.teamA?.name ?? 'TBD'} vs {m.teamB?.name ?? 'TBD'}</p>
-              <p className="text-xs text-muted-foreground">{m.round}</p>
+              <p className="text-xs text-muted-foreground">{getRoundName(m.round)}</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-foreground tabular-nums">{m.scoreA ?? 0} : {m.scoreB ?? 0}</span>
