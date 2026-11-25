@@ -3,9 +3,11 @@ import { toast } from 'sonner';
 import { adminApi } from '../api/admin.api';
 import type {
   AdminTeamListParams,
+  BulkAssignGroupsInput,
   CreateAdminAccountInput,
   ReviewTeamInput,
   UpdateAccountStatusInput,
+  UpdateRosterInput,
 } from '../types/admin.types';
 
 /** Cache keys. Invalidating `adminKeys.all` refreshes every admin query. */
@@ -78,6 +80,34 @@ export const useUpdateAccountStatus = () => {
       const action = variables.input.status === 'locked' ? 'khóa' : 'mở khóa';
       toast.success(`Đã ${action} tài khoản ${data.email}.`);
       void queryClient.invalidateQueries({ queryKey: adminKeys.accounts() });
+    },
+  });
+};
+
+// ===== Draw Management =====
+
+/** Bulk assign teams to groups */
+export const useBulkAssignGroups = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: BulkAssignGroupsInput) => adminApi.bulkAssignGroups(input),
+    onSuccess: (data) => {
+      toast.success(`Đã lưu chia bảng thành công! (${data.updated} đội được cập nhật)`);
+      // Invalidate teams queries to refresh group assignments
+      void queryClient.invalidateQueries({ queryKey: adminKeys.all });
+    },
+  });
+};
+
+/** Update team roster (admin) */
+export const useUpdateTeamRoster = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateRosterInput }) =>
+      adminApi.updateTeamRoster(id, input),
+    onSuccess: (data) => {
+      toast.success(`Đã cập nhật đội hình cho đội "${data.name}"`);
+      void queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
   });
 };

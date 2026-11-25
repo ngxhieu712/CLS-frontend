@@ -101,8 +101,7 @@ export const MOCK_MATCHES: Match[] = [
     teamA: MOCK_TEAMS[0], teamB: MOCK_TEAMS[2], scoreA: 1, scoreB: 0,
     games: [{ _id: 'g1', gameNumber: 1, winnerId: 't1' }],
     winnerId: 't1', phase: 'group', groupId: 'g1',
-    highlightUrl: 'https://res.cloudinary.com/demo/video/upload/dog.mp4',
-    youtubeUrl: 'https://youtube.com/watch?v=demo',
+    fullMatchUrl: 'https://youtube.com/watch?v=demo',
     recordingStatus: 'published',
   },
   {

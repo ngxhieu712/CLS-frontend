@@ -1,5 +1,13 @@
 export type TeamProfileStatus = 'pending' | 'approved' | 'rejected';
 export type PlayerStatus = 'starter' | 'substitute';
+export type PlayerRole = 'Top' | 'Jungle' | 'Mid' | 'ADC' | 'Support';
+
+export interface PlayerInfo {
+  gameId: string;
+  fullName: string;
+  role: PlayerRole;
+  captain: boolean;
+}
 
 export interface ManagedTeam {
   _id: string;
@@ -12,6 +20,7 @@ export interface ManagedTeam {
   contactPhone: string;
   profileStatus: TeamProfileStatus;
   rejectReason: string;
+  roster: PlayerInfo[];
 }
 
 export interface TeamInput {
@@ -24,6 +33,11 @@ export interface TeamInput {
   contactPhone?: string;
 }
 
+export interface UpdateRosterInput {
+  roster: PlayerInfo[];
+}
+
+// Old Player API types (deprecated)
 export interface TeamPlayer {
   _id: string;
   nickname: string;

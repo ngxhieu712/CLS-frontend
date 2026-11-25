@@ -1,72 +1,92 @@
 import { useMemo, useState } from 'react';
-import { LockKeyhole, Plus, Search, Shield, UnlockKeyhole, UserRoundCog, Users } from 'lucide-react';
+import { LockKeyhole, Pencil, Plus, Search, Shield, UnlockKeyhole, UserRoundCog, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/shared/components/page-header';
 import { TeamAvatar } from '@/shared/components/team-avatar';
+import { LoadingState } from '@/shared/components/loading-state';
+import { ErrorState } from '@/shared/components/error-state';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
-import { MOCK_TEAMS } from '@/shared/lib/mock-data';
+import { useAdminTeams, useAdminAccounts, useUpdateTeamRoster } from '@/modules/admin/hooks/use-admin';
+import { RosterFormDialog } from '../components/RosterFormDialog';
+import type { PendingTeam, PlayerInfo } from '@/modules/admin/types/admin.types';
 import type { UserRole } from '@/modules/auth/types/auth.types';
 
-type StaffAccount = { id: string; email: string; role: Extract<UserRole, 'referee' | 'editor'>; status: 'active' | 'locked' };
+type StaffAccount = { _id: string; email: string; role: Extract<UserRole, 'referee' | 'editor'>; status: 'active' | 'locked' };
 type ManagementTab = 'teams' | 'staff';
 
-const INITIAL_STAFF: StaffAccount[] = [
-  { id: 'staff-1', email: 'referee1@champion.vn', role: 'referee', status: 'active' },
-  { id: 'staff-2', email: 'referee2@champion.vn', role: 'referee', status: 'active' },
-  { id: 'staff-3', email: 'media@champion.vn', role: 'editor', status: 'locked' },
-];
-
-const STAFF_ROLE_LABEL: Record<StaffAccount['role'], string> = { referee: 'Trọng tài', editor: 'Biên tập viên' };
-const DEMO_ROSTER = ['Nguyễn Minh Anh', 'Trần Quốc Bảo', 'Lê Hoàng Nam', 'Phạm Đức Huy', 'Vũ Gia Khang'];
-
 export const TeamManagementPage = () => {
+  // Fetch data from API
+  const { data: teams = [], isLoading: teamsLoading, error: teamsError } = useAdminTeams({ status: 'approved' });
+  const { data: accounts = [], isLoading: accountsLoading } = useAdminAccounts();
+  const updateRosterMutation = useUpdateTeamRoster();
+  
   const [tab, setTab] = useState<ManagementTab>('teams');
   const [search, setSearch] = useState('');
-  const [staff, setStaff] = useState(INITIAL_STAFF);
   const [lockedTeams, setLockedTeams] = useState<string[]>([]);
   const [expandedTeam, setExpandedTeam] = useState<string | null>(null);
+  const [editingRoster, setEditingRoster] = useState<{ teamId: string; teamName: string; roster: PlayerInfo[] } | null>(null);
   const [showStaffForm, setShowStaffForm] = useState(false);
   const [newEmail, setNewEmail] = useState('');
   const [newRole, setNewRole] = useState<StaffAccount['role']>('referee');
 
   const filteredTeams = useMemo(
-    () => MOCK_TEAMS.filter((team) => `${team.name} ${team.tag} ${team.contactEmail ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())),
-    [search],
+    () => teams.filter((team) => `${team.name} ${team.tag} ${team.contactEmail ?? ''}`.toLowerCase().includes(search.trim().toLowerCase())),
+    [search, teams],
   );
+  
   const filteredStaff = useMemo(
-    () => staff.filter((account) => account.email.toLowerCase().includes(search.trim().toLowerCase())),
-    [search, staff],
+    () => accounts.filter((account) => account.email.toLowerCase().includes(search.trim().toLowerCase())),
+    [search, accounts],
   );
 
   const createAccount = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const email = newEmail.trim().toLowerCase();
-    if (!/^[^\s@]+@gmail\.com$/i.test(email)) {
-      toast.error('Nhập địa chỉ Gmail hợp lệ để tạo tài khoản nhân sự.');
-      return;
-    }
-    if (staff.some((account) => account.email === email)) {
-      toast.error('Gmail này đã có trong danh sách nhân sự.');
-      return;
-    }
-    setStaff((current) => [...current, { id: `staff-${Date.now()}`, email, role: newRole, status: 'active' }]);
-    setNewEmail('');
-    setShowStaffForm(false);
-    toast.success(`Đã thêm ${STAFF_ROLE_LABEL[newRole].toLowerCase()} vào bản demo.`);
+    // TODO: Implement real API call with useCreateAccount hook
+    toast.info('Chức năng tạo tài khoản đang được phát triển');
   };
 
-  const toggleStaffStatus = (account: StaffAccount) => {
-    const next = account.status === 'active' ? 'locked' : 'active';
-    setStaff((current) => current.map((row) => row.id === account.id ? { ...row, status: next } : row));
-    toast.success(next === 'locked' ? 'Đã khóa tài khoản trong bản demo.' : 'Đã mở khóa tài khoản trong bản demo.');
+  const toggleStaffStatus = (_account: StaffAccount) => {
+    // TODO: Implement real API call with useUpdateAccountStatus hook
+    toast.info('Chức năng khóa/mở tài khoản đang được phát triển');
   };
 
   const toggleTeamLock = (teamId: string) => {
+    // TODO: Implement team lock/unlock API
     const isLocked = lockedTeams.includes(teamId);
     setLockedTeams((current) => isLocked ? current.filter((id) => id !== teamId) : [...current, teamId]);
-    toast.success(isLocked ? 'Đã mở khóa đội trong bản demo.' : 'Đã khóa đội trong bản demo.');
+    toast.success(isLocked ? 'Đã mở khóa đội (demo)' : 'Đã khóa đội (demo)');
   };
+
+  const handleEditRoster = (team: PendingTeam) => {
+    setEditingRoster({
+      teamId: team._id,
+      teamName: team.name,
+      roster: team.roster || [], // Ensure it's always an array
+    });
+  };
+
+  const handleSaveRoster = async (roster: PlayerInfo[]) => {
+    if (!editingRoster) return;
+    
+    try {
+      await updateRosterMutation.mutateAsync({
+        id: editingRoster.teamId,
+        input: { roster },
+      });
+      setEditingRoster(null);
+    } catch (error) {
+      // Error handled by mutation
+    }
+  };
+
+  if (teamsLoading || accountsLoading) {
+    return <LoadingState />;
+  }
+
+  if (teamsError) {
+    return <ErrorState error={teamsError} />;
+  }
 
   return (
     <div className="space-y-6">
@@ -80,8 +100,8 @@ export const TeamManagementPage = () => {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex w-fit gap-1 rounded-lg border border-border bg-card p-1" role="tablist" aria-label="Loại dữ liệu">
-          <TabButton active={tab === 'teams'} onClick={() => { setTab('teams'); setSearch(''); }} label={`Đội (${MOCK_TEAMS.length})`} icon={Users} />
-          <TabButton active={tab === 'staff'} onClick={() => { setTab('staff'); setSearch(''); }} label={`Nhân sự (${staff.length})`} icon={UserRoundCog} />
+          <TabButton active={tab === 'teams'} onClick={() => { setTab('teams'); setSearch(''); }} label={`Đội (${teams.length})`} icon={Users} />
+          <TabButton active={tab === 'staff'} onClick={() => { setTab('staff'); setSearch(''); }} label={`Nhân sự (${accounts.length})`} icon={UserRoundCog} />
         </div>
         <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -122,16 +142,15 @@ export const TeamManagementPage = () => {
               <tbody className="divide-y divide-border">
                 {filteredTeams.map((team) => {
                   const isLocked = lockedTeams.includes(team._id);
-                  const managerEmail = team.contactEmail ?? `${team.tag.toLowerCase()}@champion.vn`;
                   return (
                     <TeamRows
                       key={team._id}
                       team={team}
-                      managerEmail={managerEmail}
                       isLocked={isLocked}
                       expanded={expandedTeam === team._id}
                       onToggleDetails={() => setExpandedTeam((current) => current === team._id ? null : team._id)}
                       onToggleLock={() => toggleTeamLock(team._id)}
+                      onEditRoster={() => handleEditRoster(team)}
                     />
                   );
                 })}
@@ -139,7 +158,7 @@ export const TeamManagementPage = () => {
               </tbody>
             </table>
           </div>
-          <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">{filteredTeams.length} / {MOCK_TEAMS.length} đội · Dữ liệu mẫu frontend</p>
+          <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">{filteredTeams.length} / {teams.length} đội · Dữ liệu từ API</p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -155,12 +174,17 @@ export const TeamManagementPage = () => {
               </thead>
               <tbody className="divide-y divide-border">
                 {filteredStaff.map((account) => (
-                  <tr key={account.id} className="hover:bg-muted/30">
+                  <tr key={account._id} className="hover:bg-muted/30">
                     <td className="px-4 py-3.5 font-medium">{account.email}</td>
-                    <td className="px-4 py-3.5"><span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/25 bg-blue-500/10 px-2.5 py-1 text-xs text-blue-700 dark:text-blue-300"><Shield className="size-3.5" />{STAFF_ROLE_LABEL[account.role]}</span></td>
-                    <td className="px-4 py-3.5"><StatusBadge status={account.status} /></td>
+                    <td className="px-4 py-3.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/25 bg-blue-500/10 px-2.5 py-1 text-xs text-blue-700 dark:text-blue-300">
+                        <Shield className="size-3.5" />
+                        {account.role === 'referee' ? 'Trọng tài' : account.role === 'editor' ? 'Biên tập viên' : account.role}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5"><StatusBadge status={account.status === 'locked' ? 'locked' : 'active'} /></td>
                     <td className="px-4 py-3.5 text-right">
-                      <Button type="button" size="sm" variant="outline" onClick={() => toggleStaffStatus(account)}>
+                      <Button type="button" size="sm" variant="outline" onClick={() => toggleStaffStatus(account as any)}>
                         {account.status === 'active' ? <LockKeyhole className="size-4" /> : <UnlockKeyhole className="size-4" />}
                         {account.status === 'active' ? 'Khóa' : 'Mở khóa'}
                       </Button>
@@ -171,8 +195,19 @@ export const TeamManagementPage = () => {
               </tbody>
             </table>
           </div>
-          <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">{filteredStaff.length} / {staff.length} tài khoản · Bản demo chưa gửi email mời</p>
+          <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">{filteredStaff.length} / {accounts.length} tài khoản · Dữ liệu từ API</p>
         </div>
+      )}
+
+      {/* Roster Form Dialog */}
+      {editingRoster && (
+        <RosterFormDialog
+          teamName={editingRoster.teamName}
+          initialRoster={editingRoster.roster}
+          onSubmit={handleSaveRoster}
+          onClose={() => setEditingRoster(null)}
+          isSubmitting={updateRosterMutation.isPending}
+        />
       )}
     </div>
   );
@@ -182,18 +217,24 @@ function TabButton({ active, onClick, label, icon: Icon }: { active: boolean; on
   return <button type="button" role="tab" aria-selected={active} onClick={onClick} className={`inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted'}`}><Icon className="size-4" />{label}</button>;
 }
 
-function TeamRows({ team, managerEmail, isLocked, expanded, onToggleDetails, onToggleLock }: {
-  team: (typeof MOCK_TEAMS)[number]; managerEmail: string; isLocked: boolean; expanded: boolean; onToggleDetails: () => void; onToggleLock: () => void;
+function TeamRows({ team, isLocked, expanded, onToggleDetails, onToggleLock, onEditRoster }: {
+  team: PendingTeam; isLocked: boolean; expanded: boolean; onToggleDetails: () => void; onToggleLock: () => void; onEditRoster: () => void;
 }) {
+  const hasRoster = team.roster && team.roster.length > 0;
+  
   return (
     <>
       <tr className="hover:bg-muted/30">
         <td className="px-4 py-3">
-          <div className="flex items-center gap-3"><TeamAvatar name={team.name} tag={team.tag} logoUrl={team.logoUrl} size="sm" /><div><p className="font-semibold">{team.name}</p><p className="text-xs text-muted-foreground">[{team.tag}]</p></div></div>
+          <div className="flex items-center gap-3"><TeamAvatar name={team.name} tag={team.tag} logoUrl={team.logo} size="sm" /><div><p className="font-semibold">{team.name}</p><p className="text-xs text-muted-foreground">[{team.tag}]</p></div></div>
         </td>
-        <td className="px-4 py-3 text-muted-foreground">{team.groupId ? `Bảng ${team.groupId.slice(-1).toUpperCase()}` : 'Chưa chia bảng'}</td>
-        <td className="px-4 py-3 text-muted-foreground">{managerEmail}</td>
-        <td className="px-4 py-3"><button type="button" className="text-xs font-medium text-primary hover:underline" aria-expanded={expanded} onClick={onToggleDetails}>Xem đội hình</button></td>
+        <td className="px-4 py-3 text-muted-foreground">Chưa chia bảng</td>
+        <td className="px-4 py-3 text-muted-foreground">{team.manager.email}</td>
+        <td className="px-4 py-3">
+          <button type="button" className="text-xs font-medium text-primary hover:underline" aria-expanded={expanded} onClick={onToggleDetails}>
+            {hasRoster ? 'Xem đội hình' : 'Chưa có đội hình'}
+          </button>
+        </td>
         <td className="px-4 py-3 text-right">
           <div className="flex items-center justify-end gap-2"><StatusBadge status={isLocked ? 'locked' : 'active'} /><Button type="button" size="sm" variant="ghost" aria-label={isLocked ? `Mở khóa ${team.name}` : `Khóa ${team.name}`} onClick={onToggleLock}>{isLocked ? <UnlockKeyhole className="size-4" /> : <LockKeyhole className="size-4" />}</Button></div>
         </td>
@@ -201,8 +242,45 @@ function TeamRows({ team, managerEmail, isLocked, expanded, onToggleDetails, onT
       {expanded && (
         <tr className="bg-muted/20">
           <td colSpan={5} className="px-5 py-4">
-            <p className="mb-3 text-xs font-semibold text-muted-foreground">ĐỘI HÌNH MẪU · {DEMO_ROSTER.length} THÀNH VIÊN</p>
-            <div className="flex flex-wrap gap-2">{DEMO_ROSTER.map((name, index) => <span key={name} className="rounded-md border border-border bg-card px-3 py-2 text-xs">{name}<span className="ml-2 text-muted-foreground">{index === 0 ? 'Đội trưởng' : 'Tuyển thủ'}</span></span>)}</div>
+            {hasRoster ? (
+              <>
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-xs font-semibold text-muted-foreground">ĐỘI HÌNH · {team.roster.length} THÀNH VIÊN</p>
+                  <Button type="button" size="sm" variant="outline" onClick={onEditRoster}>
+                    <Pencil className="size-4" /> Sửa đội hình
+                  </Button>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {team.roster.map((player) => (
+                    <div key={player.gameId} className="rounded-md border border-border bg-card p-3">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <p className="font-medium text-sm">{player.gameId}</p>
+                          <p className="text-xs text-muted-foreground">{player.fullName}</p>
+                        </div>
+                        <span className="rounded bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{player.role}</span>
+                      </div>
+                      {player.captain && (
+                        <span className="mt-2 inline-block rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-300">
+                          Đội trưởng
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mb-3 text-xs font-semibold text-muted-foreground">ĐỘI HÌNH</p>
+                <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-sm">
+                  <p className="mb-2 font-medium text-amber-600 dark:text-amber-400">Đội chưa có đội hình</p>
+                  <p className="mb-3 text-xs text-muted-foreground">Đội cần có đầy đủ 5 thành viên (Top, Jungle, Mid, ADC, Support) trước khi thi đấu.</p>
+                  <Button type="button" size="sm" onClick={onEditRoster}>
+                    <Plus className="size-4" /> Thêm đội hình
+                  </Button>
+                </div>
+              </>
+            )}
           </td>
         </tr>
       )}

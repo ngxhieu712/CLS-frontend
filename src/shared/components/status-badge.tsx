@@ -29,11 +29,11 @@ export const MatchStatusBadge = ({ status, className }: MatchStatusBadgeProps) =
 };
 
 interface RecordingStatusBadgeProps {
-  status: RecordingStatus;
+  status: RecordingStatus | undefined;
   className?: string;
 }
 export const RecordingStatusBadge = ({ status, className }: RecordingStatusBadgeProps) => {
-  const cfg = RECORDING_STATUS_MAP[status];
+  const cfg = RECORDING_STATUS_MAP[status ?? 'none'];
   return (
     <span className={cn('inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium', cfg.class, className)}>
       {cfg.label}

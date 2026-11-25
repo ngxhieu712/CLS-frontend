@@ -3,6 +3,14 @@ import type { AccountStatus, UserRole } from '@/modules/auth/types/auth.types';
 // ===== Team Approval =====
 
 export type TeamProfileStatus = 'pending' | 'approved' | 'rejected';
+export type PlayerRole = 'Top' | 'Jungle' | 'Mid' | 'ADC' | 'Support';
+
+export interface PlayerInfo {
+  gameId: string;
+  fullName: string;
+  role: PlayerRole;
+  captain: boolean;
+}
 
 export interface PopulatedManager {
   _id: string;
@@ -23,6 +31,7 @@ export interface PendingTeam {
   registeredAt: string;
   profileStatus: TeamProfileStatus;
   rejectReason: string;
+  roster: PlayerInfo[];
   manager: PopulatedManager;
   createdAt: string;
   updatedAt: string;
@@ -58,4 +67,12 @@ export interface CreateAdminAccountInput {
 
 export interface UpdateAccountStatusInput {
   status: 'active' | 'locked';
+}
+
+export interface BulkAssignGroupsInput {
+  assignments: Record<string, string[]>; // { groupId: [teamId1, teamId2, ...] }
+}
+
+export interface UpdateRosterInput {
+  roster: PlayerInfo[];
 }

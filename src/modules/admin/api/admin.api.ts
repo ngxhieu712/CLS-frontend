@@ -3,10 +3,12 @@ import { http } from '@/shared/api/http';
 import type {
   AdminAccount,
   AdminTeamListParams,
+  BulkAssignGroupsInput,
   CreateAdminAccountInput,
   PendingTeam,
   ReviewTeamInput,
   UpdateAccountStatusInput,
+  UpdateRosterInput,
 } from '../types/admin.types';
 
 /** Drops empty values so the URL stays clean (`?status=` is never sent when undefined). */
@@ -42,4 +44,14 @@ export const adminApi = {
   /** Khóa hoặc mở khóa tài khoản */
   updateAccountStatus: (id: string, input: UpdateAccountStatusInput) =>
     http.patch<AdminAccount>(`/admin/accounts/${id}/status`, input).then((r) => r.data),
+
+  // ===== Draw Management =====
+
+  /** Bulk assign teams to groups */
+  bulkAssignGroups: (input: BulkAssignGroupsInput) =>
+    http.post<{ success: true; updated: number }>('/admin/teams/bulk-assign-groups', input).then((r) => r.data),
+
+  /** Update team roster (admin) */
+  updateTeamRoster: (id: string, input: UpdateRosterInput) =>
+    http.patch<PendingTeam>(`/admin/teams/${id}/roster`, input).then((r) => r.data),
 };

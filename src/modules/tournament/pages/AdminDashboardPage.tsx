@@ -1,30 +1,17 @@
-﻿import { useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowRight, CalendarDays, ClipboardList, Clock3, Plus, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePendingTeams } from '@/modules/admin/hooks/use-admin';
 import { TeamAvatar } from '@/shared/components/team-avatar';
-import { MOCK_GROUPS, MOCK_MATCHES, MOCK_TEAMS, MOCK_TOURNAMENT } from '@/shared/lib/mock-data';
+import { LoadingState } from '@/shared/components/loading-state';
+import { ErrorState } from '@/shared/components/error-state';
+import { useMatches, useGroups, useActiveTournament, useGroupStandings } from '@/modules/esports';
 import { cn } from '@/shared/lib/utils';
 import { getRoundName } from '@/shared/lib/match-helpers';
 import type { Match } from '@/shared/types/esports.types';
 
-// Trận đấu, bảng xếp hạng vẫn là dữ liệu mẫu cho tới khi có API lịch đấu; hồ sơ đội lấy từ API thật.
-const groupMatches = MOCK_MATCHES.filter(({ phase }) => phase === 'group');
-const playedGroupMatches = groupMatches.filter(({ status }) => status === 'confirmed' || status === 'submitted').length;
-const groupProgress = groupMatches.length ? Math.round((playedGroupMatches / groupMatches.length) * 100) : 0;
-const confirmedMatches = MOCK_MATCHES.filter(({ status }) => status === 'confirmed').length;
-const pendingConfirm = MOCK_MATCHES.filter(({ status }) => status === 'submitted');
-const liveMatch = MOCK_MATCHES.find(({ status }) => status === 'live');
-const totalSlots = MOCK_TOURNAMENT.groupCount * MOCK_TOURNAMENT.teamsPerGroup;
-
-const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString();
-const todayMatches = MOCK_MATCHES.filter(({ scheduledAt, status }) => isToday(scheduledAt) && status !== 'cancelled')
-  .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
-
 const STEPS = ['Mở đăng ký', 'Duyệt hồ sơ', 'Chia bảng', 'Vòng bảng', 'Playoff', 'Chung kết'];
-// Index of the step in progress for each tournament status.
-const CURRENT_STEP: Record<typeof MOCK_TOURNAMENT.status, number> = { setup: 1, group: 3, playoff: 4, finished: 6 };
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
@@ -43,6 +30,8 @@ const greeting = () => {
   return 'Chào buổi tối';
 };
 
+const isToday = (iso: string) => new Date(iso).toDateString() === new Date().toDateString();
+
 const panel = 'overflow-hidden rounded-2xl border bg-card shadow-sm';
 const panelHead = 'flex items-center justify-between gap-3 border-b px-5 py-4';
 const ghostButton = 'inline-flex h-9 shrink-0 items-center rounded-lg border px-3.5 text-[13px] font-semibold transition-colors hover:border-primary/40 hover:bg-muted';
@@ -50,11 +39,68 @@ const primaryButton = 'inline-flex h-9 shrink-0 items-center rounded-lg bg-prima
 
 export const AdminDashboardPage = () => {
   const { data: pendingTeams = [] } = usePendingTeams();
-  const [groupId, setGroupId] = useState(MOCK_GROUPS[0]?._id);
-  const group = MOCK_GROUPS.find(({ _id }) => _id === groupId) ?? MOCK_GROUPS[0];
+  const { data: matches = [], isLoading: matchesLoading, error: matchesError } = useMatches();
+  const { data: groups = [], isLoading: groupsLoading } = useGroups();
+  const { data: tournament, isLoading: tournamentLoading } = useActiveTournament();
+  
+  const [groupId, setGroupId] = useState<string>('');
+  
+  // Set default group
+  const selectedGroupId = groupId || groups[0]?._id || '';
+  
+  // Fetch standings for selected group
+  const { data: standings = [] } = useGroupStandings(selectedGroupId);
+
+  // Computed values
+  const confirmedMatches = useMemo(() => matches.filter(m => m.status === 'confirmed'), [matches]);
+  const pendingConfirm = useMemo(() => matches.filter(m => m.status === 'submitted'), [matches]);
+  const liveMatch = useMemo(() => matches.find(m => m.status === 'live'), [matches]);
+  const todayMatches = useMemo(() => 
+    matches
+      .filter(m => isToday(m.scheduledAt) && m.status !== 'cancelled')
+      .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime()),
+    [matches]
+  );
+
+  // Group progress (vòng bảng)
+  const groupMatches = useMemo(() => matches.filter(m => {
+    // Check if match belongs to group round (not knockout)
+    return typeof m.round === 'object' && m.round && 'type' in m.round && m.round.type === 'group';
+  }), [matches]);
+  
+  const playedGroupMatches = useMemo(() => 
+    groupMatches.filter(m => m.status === 'confirmed' || m.status === 'submitted').length,
+    [groupMatches]
+  );
+  
+  const groupProgress = groupMatches.length ? Math.round((playedGroupMatches / groupMatches.length) * 100) : 0;
+
+  // Tournament stats
+  const totalSlots = (tournament?.groupCount || 4) * (tournament?.teamsPerGroup || 4);
+  const totalTeams = groups.reduce((sum, g) => sum + (g.teams?.length || 0), 0);
+  
+  // Current step based on tournament status
+  const CURRENT_STEP: Record<string, number> = { setup: 1, group: 3, playoff: 4, finished: 6 };
+  const currentStep = tournament ? CURRENT_STEP[tournament.status] || 0 : 0;
+
   const taskCount = pendingConfirm.length + pendingTeams.length;
   const oldestPending = pendingTeams.reduce<string | undefined>(
     (oldest, team) => (!oldest || team.registeredAt < oldest ? team.registeredAt : oldest), undefined);
+
+  // Set default group on mount
+  if (!groupId && groups.length > 0 && groups[0]._id !== selectedGroupId) {
+    setGroupId(groups[0]._id);
+  }
+
+  const selectedGroup = groups.find(g => g._id === selectedGroupId);
+
+  if (matchesLoading || groupsLoading || tournamentLoading) {
+    return <LoadingState />;
+  }
+
+  if (matchesError) {
+    return <ErrorState error={matchesError} />;
+  }
 
   return (
     <div className="space-y-6">
@@ -62,11 +108,11 @@ export const AdminDashboardPage = () => {
         <div>
           <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/12 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
             <span className="size-[7px] rounded-full bg-emerald-500" />
-            {STEPS[CURRENT_STEP[MOCK_TOURNAMENT.status]] ?? 'Đã kết thúc'} đang diễn ra
+            {STEPS[currentStep] ?? 'Đã kết thúc'} đang diễn ra
           </span>
           <h1 className="mt-3 text-[28px] font-extrabold tracking-tight">{greeting()}, Admin</h1>
           <p className="mt-1 text-muted-foreground">
-            {MOCK_TOURNAMENT.name} — {taskCount > 0 ? `có ${taskCount} việc cần bạn xử lý.` : 'không có việc nào đang chờ.'}
+            {tournament?.name || 'Giải đấu'} — {taskCount > 0 ? `có ${taskCount} việc cần bạn xử lý.` : 'không có việc nào đang chờ.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
@@ -83,9 +129,8 @@ export const AdminDashboardPage = () => {
         <h2 id="season-progress" className="mb-4 text-[15px] font-bold">Tiến độ mùa giải</h2>
         <ol className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
           {STEPS.map((label, index) => {
-            const current = CURRENT_STEP[MOCK_TOURNAMENT.status];
-            const done = index < current;
-            const active = index === current;
+            const done = index < currentStep;
+            const active = index === currentStep;
             return (
               <li key={label} aria-current={active ? 'step' : undefined} className="space-y-2">
                 <div className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -102,8 +147,8 @@ export const AdminDashboardPage = () => {
       </section>
 
       <section aria-label="Chỉ số giải đấu" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Đội tham gia" icon={Users} tone="emerald" value={MOCK_TEAMS.length} unit={`/ ${totalSlots} suất`} progress={MOCK_TEAMS.length / totalSlots} />
-        <Kpi label="Trận đã xác nhận" icon={CalendarDays} tone="blue" value={confirmedMatches} unit={`/ ${MOCK_MATCHES.length} trận`} progress={confirmedMatches / MOCK_MATCHES.length} />
+        <Kpi label="Đội tham gia" icon={Users} tone="emerald" value={totalTeams} unit={`/ ${totalSlots} suất`} progress={totalTeams / totalSlots} />
+        <Kpi label="Trận đã xác nhận" icon={CalendarDays} tone="blue" value={confirmedMatches.length} unit={`/ ${matches.length} trận`} progress={confirmedMatches.length / (matches.length || 1)} />
         <Kpi label="Hồ sơ chờ duyệt" icon={ClipboardList} tone="amber" value={pendingTeams.length}
           unit={oldestPending ? `cũ nhất ${ago(oldestPending)}` : 'đã xử lý hết'} link={{ to: '/admin/approval', label: 'Duyệt ngay' }} />
         <Kpi label="Kết quả chờ xác nhận" icon={Clock3} tone="rose" value={pendingConfirm.length} unit="trọng tài đã gửi"
@@ -149,7 +194,7 @@ export const AdminDashboardPage = () => {
                   <p className="text-[40px] font-extrabold tabular-nums tracking-wide">
                     {liveMatch.scoreA ?? 0} <span className="text-muted-foreground/50">:</span> {liveMatch.scoreB ?? 0}
                   </p>
-                  <p className="text-xs text-muted-foreground">Ván {liveMatch.games.length + 1} · {liveMatch.format}</p>
+                  <p className="text-xs text-muted-foreground">Ván {(liveMatch.games?.length ?? 0) + 1} · {liveMatch.format}</p>
                 </div>
                 <TeamBlock match={liveMatch} side="B" />
               </div>
@@ -192,15 +237,15 @@ export const AdminDashboardPage = () => {
           <div className={cn(panelHead, 'flex-wrap')}>
             <h2 id="standings-title" className="text-[15px] font-bold">Bảng xếp hạng</h2>
             <div className="flex gap-1 rounded-[10px] bg-muted/60 p-[3px]" role="group" aria-label="Chọn bảng">
-              {MOCK_GROUPS.map(({ _id, name }) => (
+              {groups.map(({ _id, name }) => (
                 <button
                   key={_id}
                   type="button"
-                  aria-pressed={_id === group?._id}
+                  aria-pressed={_id === selectedGroup?._id}
                   onClick={() => setGroupId(_id)}
                   className={cn(
                     'h-[30px] rounded-[7px] px-3 text-xs transition-colors',
-                    _id === group?._id ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                    _id === selectedGroup?._id ? 'bg-card font-semibold shadow-sm' : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
                   {name}
@@ -220,22 +265,29 @@ export const AdminDashboardPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {group?.standings.map((row) => (
-                  <tr key={row.teamId} className="border-t">
-                    <td className={cn('px-5 py-3 font-bold', row.advance ? 'text-primary' : 'text-muted-foreground')}>{row.rank}</td>
+                {standings.map((row) => (
+                  <tr key={row.team._id} className="border-t">
+                    <td className={cn('px-5 py-3 font-bold', row.rank <= 2 ? 'text-primary' : 'text-muted-foreground')}>{row.rank}</td>
                     <td className="px-2 py-3">
                       <span className="flex items-center gap-2.5 font-semibold">
-                        <TeamAvatar name={row.teamName} tag={row.teamTag} logoUrl={row.logoUrl} size="xs" />
-                        {row.teamName}
+                        <TeamAvatar name={row.team.name} tag={row.team.tag} logoUrl={row.team.logo} size="xs" />
+                        {row.team.name}
                       </span>
                     </td>
                     <td className="px-2 py-3 text-center">{row.wins}-{row.losses}</td>
-                    <td className={cn('px-2 py-3 text-center', row.goalDiff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-300')}>
-                      {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}
+                    <td className={cn('px-2 py-3 text-center', row.mapDiff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-300')}>
+                      {row.mapDiff > 0 ? `+${row.mapDiff}` : row.mapDiff}
                     </td>
                     <td className="px-5 py-3 text-right font-extrabold">{row.points}</td>
                   </tr>
                 ))}
+                {standings.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-5 py-10 text-center text-sm text-muted-foreground">
+                      Chưa có dữ liệu
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

@@ -1,8 +1,9 @@
-﻿import { useState } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { PublicSidebar } from '@/shared/components/public-sidebar';
 import { LoadingState } from '@/shared/components/loading-state';
 import { useMatches } from '@/modules/esports';
+import { useSocket } from '@/shared/contexts/SocketContext';
 import type { Match, MatchStatus } from '@/shared/types/esports.types';
 
 // ─── Team logo circle — viền trắng mỏng, background tối ────────────────────
@@ -124,7 +125,23 @@ export const SchedulePage = () => {
   const [statusFilter, setStatusFilter] = useState<MatchStatus | 'all'>('all');
   
   // Fetch matches from API
-  const { data: allMatches = [], isLoading } = useMatches();
+  const { data: allMatches = [], isLoading, refetch } = useMatches();
+  const { socket } = useSocket();
+
+  // Real-time updates via Socket.IO
+  useEffect(() => {
+    if (!socket) return;
+
+    // Listen for schedule updates
+    socket.on('schedule_update', () => {
+      console.log('📡 Received schedule_update - refreshing...');
+      void refetch();
+    });
+
+    return () => {
+      socket.off('schedule_update');
+    };
+  }, [socket, refetch]);
 
   // Loading state
   if (isLoading) {

@@ -1,9 +1,11 @@
 ﻿import { useParams, Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowLeft, Calendar, Clock, Trophy, AlertCircle } from 'lucide-react';
 import { useMatchWithGames } from '@/modules/esports';
+import { useSocket } from '@/shared/contexts/SocketContext';
 import { LoadingState } from '@/shared/components/loading-state';
 import { MatchStatusBadge } from '@/shared/components/status-badge';
+import { YouTubeEmbed } from '@/shared/components/youtube-embed';
 
 // Logo lớn không viền — dùng cho VS panel
 function MatchTeamLogo({ name, tag, logoUrl }: { name: string; tag: string; logoUrl?: string }) {
@@ -23,7 +25,46 @@ function MatchTeamLogo({ name, tag, logoUrl }: { name: string; tag: string; logo
 
 export const MatchDetailPage = () => {
   const { id } = useParams<{ id: string }>();
-  const { data: matchData, isLoading, error } = useMatchWithGames(id || '');
+  const { data: matchData, isLoading, error, refetch } = useMatchWithGames(id || '');
+  const { socket } = useSocket();
+
+  // Real-time updates via Socket.IO
+  useEffect(() => {
+    if (!socket || !id) return;
+
+    // Join match room
+    socket.emit('join_match', id);
+
+    // Listen for real-time updates
+    socket.on('score_update', (data: { scoreA: number; scoreB: number }) => {
+      console.log('📡 Received score_update:', data);
+      void refetch();
+    });
+
+    socket.on('game_added', () => {
+      console.log('📡 Received game_added');
+      void refetch();
+    });
+
+    socket.on('match_status_change', (data: { status: string }) => {
+      console.log('📡 Received match_status_change:', data.status);
+      void refetch();
+    });
+
+    socket.on('match_update', () => {
+      console.log('📡 Received match_update');
+      void refetch();
+    });
+
+    // Cleanup
+    return () => {
+      socket.emit('leave_match', id);
+      socket.off('score_update');
+      socket.off('game_added');
+      socket.off('match_status_change');
+      socket.off('match_update');
+    };
+  }, [socket, id, refetch]);
 
   if (isLoading) {
     return <LoadingState />;
@@ -132,7 +173,8 @@ export const MatchDetailPage = () => {
           <h2 className="mb-4 text-sm font-bold text-white">Kết quả từng ván</h2>
           <div className="space-y-2">
             {games.map(g => {
-              const winner = g.winnerId === match.teamA?._id ? match.teamA : match.teamB;
+              // g.winner is populated by backend
+              const winner = g.winner;
               return (
                 <div key={g._id} className="flex items-center justify-between rounded-lg border border-white/10/60 bg-muted/30 px-4 py-2.5">
                   <span className="text-xs text-slate-500">Ván {g.gameNumber}</span>
@@ -146,34 +188,13 @@ export const MatchDetailPage = () => {
         </div>
       )}
 
-      {/* Recordings - commented out until we have recording data
-      {(match.highlightUrl || match.youtubeUrl) && isDone && (
+      {/* Recordings */}
+      {match.fullMatchUrl && match.recordingStatus === 'published' && (
         <div className="rounded-xl border border-white/10 public-card p-5">
-          <h2 className="mb-4 text-sm font-bold text-white">Bản ghi trận đấu</h2>
-          <div className="flex flex-wrap gap-3">
-            {match.highlightUrl && (
-              <a
-                href={match.highlightUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm font-medium text-amber-400 transition-colors hover:bg-amber-500/20"
-              >
-                <Play className="size-4" /> Xem highlight (~2 phút)
-              </a>
-            )}
-            {match.youtubeUrl && (
-              <a
-                href={match.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-400 transition-colors hover:bg-red-500/20"
-              >
-                <ExternalLink className="size-4" /> Xem full trận (YouTube)
-              </a>
-            )}
-          </div>
+          <h2 className="mb-3 text-sm font-bold text-white">Bản ghi trận đấu</h2>
+          <YouTubeEmbed url={match.fullMatchUrl} title="Full Match" />
         </div>
-      )} */}
+      )}
 
       {/* Live notice */}
       {isLive && (

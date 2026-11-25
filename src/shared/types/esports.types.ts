@@ -48,6 +48,7 @@ export interface GameResult {
   _id: string;
   gameNumber: number;
   winnerId?: string;
+  winner?: { _id: string; name: string; tag: string }; // Populated by backend
   /** Provisional — trọng tài đã nhập nhưng admin chưa xác nhận */
   isProvisional?: boolean;
 }
@@ -67,11 +68,10 @@ export interface Match {
   isProvisional?: boolean; // tỉ số tạm thời chưa xác nhận
   winnerId?: string;
   groupId?: string;
-  games: GameResult[];
+  games?: GameResult[]; // Optional - only populated when needed
   refereeId?: string;
   refereeName?: string;
-  highlightUrl?: string;
-  youtubeUrl?: string;
+  fullMatchUrl?: string; // YouTube link
   recordingStatus?: RecordingStatus;
   notes?: string;
   phase: TournamentPhase;
