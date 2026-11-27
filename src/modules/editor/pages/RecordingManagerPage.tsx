@@ -172,7 +172,7 @@ export const RecordingManagerPage = () => {
                         <Eye className="size-4" /> Lưu & Xem trước
                       </button>
                       <button 
-                        onClick={() => { setEditing(null); setHlLink(''); setYtLink(''); }} 
+                        onClick={() => { setEditing(null); setYtLink(''); }} 
                         className="rounded-lg border border-border px-4 py-2 text-sm text-muted-foreground cursor-pointer"
                       >
                         Huỷ

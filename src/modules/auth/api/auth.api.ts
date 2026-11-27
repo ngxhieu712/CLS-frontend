@@ -8,6 +8,14 @@ export const authApi = {
     http.post<MessageResponse>('/auth/register', payload).then((r) => r.data),
   verifyRegisterOtp: (email: string, otp: string) =>
     http.post<MessageResponse>('/auth/register/verify-otp', { email, otp }).then((r) => r.data),
+  /** Upload team logo to Cloudinary */
+  uploadTeamLogo: (file: File) => {
+    const formData = new FormData();
+    formData.append('logo', file);
+    return http.post<{ url: string }>('/auth/upload-team-logo', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    }).then((r) => r.data);
+  },
   /** Nộp lại hồ sơ khi bị từ chối */
   resubmitProfile: (payload: Partial<TeamProfileInput>) =>
     http.patch<MessageResponse>('/auth/resubmit', payload).then((r) => r.data),

@@ -11,7 +11,9 @@ import { LoadingState } from '@/shared/components/loading-state';
 import { ErrorState } from '@/shared/components/error-state';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog';
 import { useMatches, useCreateMatch, useDeleteMatch, useRounds, useGroups } from '@/modules/esports';
+import { useAdminTeams, useAdminAccounts } from '@/modules/admin/hooks/use-admin';
 import { getRoundName } from '@/shared/lib/match-helpers';
+import type { PendingTeam } from '@/modules/admin/types/admin.types';
 
 const toLocalDateTime = (iso: string) => {
   const date = new Date(iso);
@@ -23,6 +25,8 @@ export const AdminSchedulePage = () => {
   const { data: matches = [], isLoading, error } = useMatches();
   const { data: rounds = [], isLoading: roundsLoading } = useRounds();
   const { data: groups = [], isLoading: groupsLoading } = useGroups();
+  const { data: allTeams = [], isLoading: teamsLoading } = useAdminTeams({ status: 'approved' });
+  const { data: accounts = [] } = useAdminAccounts();
   const createMatchMutation = useCreateMatch();
   const deleteMatchMutation = useDeleteMatch();
 
@@ -33,9 +37,12 @@ export const AdminSchedulePage = () => {
   // Form states
   const [selectedRound, setSelectedRound] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('');
-  const [teamALabel, setTeamALabel] = useState('');
-  const [teamBLabel, setTeamBLabel] = useState('');
+  const [teamAId, setTeamAId] = useState('');
+  const [teamBId, setTeamBId] = useState('');
   const [scheduledTime, setScheduledTime] = useState(toLocalDateTime(new Date().toISOString()));
+  const [selectedReferees, setSelectedReferees] = useState<Array<{ referee: string; role: 'main' | 'assistant' }>>([]);
+
+  const referees = accounts.filter((acc) => acc.role === 'referee');
 
   const filteredMatches = useMemo(() => 
     matches.filter((match) => {
@@ -46,8 +53,11 @@ export const AdminSchedulePage = () => {
   );
 
   const handleCreate = async () => {
-    if (!selectedRound || !teamALabel.trim() || !teamBLabel.trim()) {
-      return toast.error('Vui lòng điền đầy đủ thông tin');
+    if (!selectedRound || !teamAId || !teamBId) {
+      return toast.error('Vui lòng chọn đầy đủ vòng đấu và 2 đội');
+    }
+    if (teamAId === teamBId) {
+      return toast.error('Đội A và đội B phải khác nhau');
     }
 
     const selectedRoundData = rounds.find((r) => r._id === selectedRound);
@@ -57,22 +67,35 @@ export const AdminSchedulePage = () => {
       return toast.error('Vòng bảng cần chọn bảng đấu');
     }
 
+    // Validate referees: tối đa 1 main
+    const mainReferees = selectedReferees.filter((r) => r.role === 'main');
+    if (mainReferees.length > 1) {
+      return toast.error('Chỉ được có tối đa 1 trọng tài chính');
+    }
+
+    const teamA = availableTeams.find(t => t._id === teamAId);
+    const teamB = availableTeams.find(t => t._id === teamBId);
+
     try {
       await createMatchMutation.mutateAsync({
         round: selectedRound,
         group: isGroupRound ? selectedGroup : undefined,
-        teamALabel,
-        teamBLabel,
+        teamA: teamAId,  // ✅ Gửi ID thực
+        teamB: teamBId,  // ✅ Gửi ID thực
+        teamALabel: teamA?.name ?? teamAId,
+        teamBLabel: teamB?.name ?? teamBId,
         scheduledAt: new Date(scheduledTime).toISOString(),
+        referees: selectedReferees.length > 0 ? selectedReferees : undefined,
       });
 
       // Reset form
       setShowCreateForm(false);
       setSelectedRound('');
       setSelectedGroup('');
-      setTeamALabel('');
-      setTeamBLabel('');
+      setTeamAId('');
+      setTeamBId('');
       setScheduledTime(toLocalDateTime(new Date().toISOString()));
+      setSelectedReferees([]);
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Tạo trận đấu thất bại');
     }
@@ -88,11 +111,16 @@ export const AdminSchedulePage = () => {
     }
   };
 
-  if (isLoading || roundsLoading || groupsLoading) return <LoadingState />;
+  if (isLoading || roundsLoading || groupsLoading || teamsLoading) return <LoadingState />;
   if (error) return <ErrorState error={error} />;
 
   const selectedRoundData = rounds.find((r) => r._id === selectedRound);
   const isGroupRound = selectedRoundData?.type === 'group';
+
+  // Lọc đội theo bảng (vòng bảng) hoặc hiện tất cả (knockout)
+  const availableTeams: PendingTeam[] = isGroupRound && selectedGroup
+    ? allTeams.filter((t) => (t as any).group === selectedGroup)
+    : allTeams;
 
   return (
     <div className="space-y-6">
@@ -125,7 +153,7 @@ export const AdminSchedulePage = () => {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-sm font-medium mb-1.5">Vòng đấu *</label>
-              <Select value={selectedRound} onValueChange={setSelectedRound}>
+              <Select value={selectedRound} onValueChange={(v) => { setSelectedRound(v); setSelectedGroup(''); setTeamAId(''); setTeamBId(''); }}>
                 <SelectTrigger>
                   <SelectValue placeholder="Chọn vòng đấu" />
                 </SelectTrigger>
@@ -142,7 +170,7 @@ export const AdminSchedulePage = () => {
             {isGroupRound && (
               <div>
                 <label className="block text-sm font-medium mb-1.5">Bảng đấu *</label>
-                <Select value={selectedGroup} onValueChange={setSelectedGroup}>
+                <Select value={selectedGroup} onValueChange={(v) => { setSelectedGroup(v); setTeamAId(''); setTeamBId(''); }}>
                   <SelectTrigger>
                     <SelectValue placeholder="Chọn bảng" />
                   </SelectTrigger>
@@ -158,20 +186,64 @@ export const AdminSchedulePage = () => {
             )}
 
             <div>
-              <label className="block text-sm font-medium mb-1.5">Nhãn đội A *</label>
-              <Input
-                placeholder="VD: Winner Bảng A"
-                value={teamALabel}
-                onChange={(e) => setTeamALabel(e.target.value)}
-              />
+              <label className="block text-sm font-medium mb-1.5">Đội A *</label>
+              <Select
+                value={teamAId}
+                onValueChange={(v) => { setTeamAId(v); if (v === teamBId) setTeamBId(''); }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={
+                    isGroupRound && !selectedGroup
+                      ? 'Chọn bảng trước'
+                      : availableTeams.length === 0
+                        ? 'Không có đội'
+                        : 'Chọn đội A'
+                  } />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableTeams
+                    .filter((t) => t._id !== teamBId)
+                    .map((team) => (
+                      <SelectItem key={team._id} value={team._id}>
+                        <div className="flex items-center gap-2">
+                          <TeamAvatar name={team.name} tag={team.tag} logoUrl={team.logo} size="xs" />
+                          <span>{team.name}</span>
+                          <span className="text-muted-foreground text-xs">[{team.tag}]</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1.5">Nhãn đội B *</label>
-              <Input
-                placeholder="VD: Runner-up Bảng B"
-                value={teamBLabel}
-                onChange={(e) => setTeamBLabel(e.target.value)}
-              />
+              <label className="block text-sm font-medium mb-1.5">Đội B *</label>
+              <Select
+                value={teamBId}
+                onValueChange={(v) => { setTeamBId(v); if (v === teamAId) setTeamAId(''); }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={
+                    isGroupRound && !selectedGroup
+                      ? 'Chọn bảng trước'
+                      : availableTeams.length === 0
+                        ? 'Không có đội'
+                        : 'Chọn đội B'
+                  } />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableTeams
+                    .filter((t) => t._id !== teamAId)
+                    .map((team) => (
+                      <SelectItem key={team._id} value={team._id}>
+                        <div className="flex items-center gap-2">
+                          <TeamAvatar name={team.name} tag={team.tag} logoUrl={team.logo} size="xs" />
+                          <span>{team.name}</span>
+                          <span className="text-muted-foreground text-xs">[{team.tag}]</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="sm:col-span-2">
               <label className="block text-sm font-medium mb-1.5">Thời gian thi đấu *</label>
@@ -180,6 +252,73 @@ export const AdminSchedulePage = () => {
                 value={scheduledTime}
                 onChange={(e) => setScheduledTime(e.target.value)}
               />
+            </div>
+
+            {/* Referee Selection */}
+            <div className="sm:col-span-2 space-y-3">
+              <label className="block text-sm font-medium">Phân công trọng tài (tùy chọn)</label>
+              <div className="space-y-2">
+                {selectedReferees.map((ref, idx) => (
+                  <div key={idx} className="flex gap-2 items-center">
+                    <Select
+                      value={ref.referee}
+                      onValueChange={(v) => {
+                        const updated = [...selectedReferees];
+                        updated[idx].referee = v;
+                        setSelectedReferees(updated);
+                      }}
+                    >
+                      <SelectTrigger className="flex-1">
+                        <SelectValue placeholder="Chọn trọng tài" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {referees
+                          .filter((r) => !selectedReferees.some((sr, i) => i !== idx && sr.referee === r._id))
+                          .map((referee) => (
+                            <SelectItem key={referee._id} value={referee._id}>
+                              {referee.fullName}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                    <Select
+                      value={ref.role}
+                      onValueChange={(v: 'main' | 'assistant') => {
+                        const updated = [...selectedReferees];
+                        updated[idx].role = v;
+                        setSelectedReferees(updated);
+                      }}
+                    >
+                      <SelectTrigger className="w-32">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="main">Chính</SelectItem>
+                        <SelectItem value="assistant">Phụ</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSelectedReferees(selectedReferees.filter((_, i) => i !== idx))}
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                ))}
+                {selectedReferees.length < 6 && referees.length > selectedReferees.length && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelectedReferees([...selectedReferees, { referee: '', role: 'assistant' }])}
+                  >
+                    <Plus className="size-4" />
+                    Thêm trọng tài
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
           <div className="flex gap-2">

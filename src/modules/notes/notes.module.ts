@@ -5,5 +5,5 @@ import { NotesListPage } from './pages/NotesListPage';
 
 export const notesModule: AppModule = {
   routes: [{ path: '/notes', Component: NotesListPage }],
-  navItems: [{ to: '/notes', label: 'Notes', icon: StickyNote }],
+  navItems: [{ to: '/notes', label: 'Notes', icon: StickyNote, roles: ['teamManager', 'admin', 'editor'] }],
 };

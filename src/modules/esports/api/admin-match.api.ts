@@ -11,8 +11,12 @@ export interface CreateMatchInput {
   scheduledAt?: string;
   format?: string;
   streamUrl?: string;
-  nextMatch?: string;
-  nextMatchSlot?: 'A' | 'B';
+  nextMatch?: string;        // [DISABLED] Không dùng auto-populate playoff
+  nextMatchSlot?: 'A' | 'B'; // [DISABLED] Không dùng auto-populate playoff
+  referees?: Array<{
+    referee: string;
+    role: 'main' | 'assistant';
+  }>;
 }
 
 export interface UpdateMatchInput {

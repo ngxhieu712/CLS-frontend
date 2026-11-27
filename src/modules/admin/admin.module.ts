@@ -10,7 +10,7 @@ const AdminNavbarPage = lazy(() => import('./pages/AdminNavbarPage').then(({ Adm
 export const adminModule: AppModule = {
   routes: [],
   // Link from the main app to the admin area. Add `roles: ['admin']` to show it to admins only.
-  navItems: [{ to: '/admin', label: 'Admin', icon: Shield }],
+  navItems: [{ to: '/admin', label: 'Admin', icon: Shield, roles: ['admin'] }],
   // `/admin` (dashboard) and the other tournament pages live in the tournament module.
   // The sidebar link to `/admin/approval` is listed there too, so it sits with the other tournament steps.
   adminRoutes: [

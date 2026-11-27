@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { adminMatchApi, type CreateMatchInput, type UpdateMatchInput, type ConfirmMatchResultInput, type ReopenMatchInput, type UpdateMatchStatusInput } from '../api/admin-match.api';
+import { adminMatchApi, type CreateMatchInput, type UpdateMatchInput, type UpdateMatchStatusInput } from '../api/admin-match.api';
 import { matchKeys } from './use-matches';
+import { bracketKeys } from './use-bracket';
 import { toast } from 'sonner';
 
 /**
@@ -12,6 +13,7 @@ export const useCreateMatch = () => {
     mutationFn: (input: CreateMatchInput) => adminMatchApi.create(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: matchKeys.all });
+      queryClient.invalidateQueries({ queryKey: bracketKeys.all });
       toast.success('Tạo trận đấu thành công');
     },
   });
@@ -28,6 +30,7 @@ export const useUpdateMatch = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: matchKeys.all });
       queryClient.invalidateQueries({ queryKey: matchKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: bracketKeys.all });
       toast.success('Cập nhật trận đấu thành công');
     },
   });
@@ -42,39 +45,8 @@ export const useDeleteMatch = () => {
     mutationFn: (id: string) => adminMatchApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: matchKeys.all });
+      queryClient.invalidateQueries({ queryKey: bracketKeys.all });
       toast.success('Xóa trận đấu thành công');
-    },
-  });
-};
-
-/**
- * Hook xác nhận kết quả trận (admin)
- */
-export const useConfirmMatchResult = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: ConfirmMatchResultInput }) =>
-      adminMatchApi.confirmResult(id, input),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: matchKeys.all });
-      queryClient.invalidateQueries({ queryKey: matchKeys.detail(id) });
-      toast.success('Xác nhận kết quả thành công');
-    },
-  });
-};
-
-/**
- * Hook mở lại trận đã xác nhận (admin)
- */
-export const useReopenMatch = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: ReopenMatchInput }) =>
-      adminMatchApi.reopen(id, input),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: matchKeys.all });
-      queryClient.invalidateQueries({ queryKey: matchKeys.detail(id) });
-      toast.success('Mở lại trận đấu thành công');
     },
   });
 };
@@ -90,6 +62,7 @@ export const useUpdateMatchStatus = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: matchKeys.all });
       queryClient.invalidateQueries({ queryKey: matchKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: bracketKeys.all });
       toast.success('Cập nhật trạng thái thành công');
     },
   });

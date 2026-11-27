@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Shuffle, Check } from 'lucide-react';
+import { useMemo, useState, useEffect } from 'react';
+import { Shuffle, Check, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAdminTeams, useBulkAssignGroups } from '@/modules/admin/hooks/use-admin';
 import { useGroups } from '@/modules/esports';
@@ -19,35 +19,36 @@ export const DrawPage = () => {
   // Build initial assignment from teams with group field
   const initialAssignment = useMemo(() => {
     const assignment: GroupAssignment = {};
-    
-    // Initialize empty arrays for each group
-    groups.forEach(g => {
-      assignment[g._id] = [];
-    });
-    
-    // Assign teams to their current groups
-    // Note: PendingTeam type doesn't include group field, but approved teams may have it
+    groups.forEach(g => { assignment[g._id] = []; });
     teams.forEach((team: PendingTeam) => {
-      const groupId = (team as any).group as string | null; // Group field exists in DB but not in type
+      const groupId = (team as any).group as string | null;
       if (groupId && assignment[groupId]) {
         assignment[groupId].push(team._id);
       }
     });
-    
     return assignment;
   }, [teams, groups]);
 
-  const [assignment, setAssignment] = useState<GroupAssignment>(initialAssignment);
+  // Derive confirmed state từ data: tất cả teams đều có group → đã chia bảng xong
+  const isAlreadyAssigned = useMemo(() =>
+    teams.length > 0 && teams.every((t: PendingTeam) => !!(t as any).group),
+    [teams]
+  );
+
+  const [assignment, setAssignment] = useState<GroupAssignment>({});
   const [confirmed, setConfirmed] = useState(false);
   const [dragging, setDragging] = useState<string | null>(null);
   const [dragOverGroup, setDragOverGroup] = useState<string | null>(null);
 
-  // Update assignment when data loads
-  useMemo(() => {
-    if (Object.keys(assignment).length === 0 && groups.length > 0) {
+  // Sync assignment + confirmed từ server data mỗi khi data load
+  useEffect(() => {
+    if (groups.length > 0) {
       setAssignment(initialAssignment);
     }
-  }, [initialAssignment, groups.length, assignment]);
+    if (isAlreadyAssigned) {
+      setConfirmed(true);
+    }
+  }, [initialAssignment, groups.length, isAlreadyAssigned]);
 
   const shuffle = () => {
     if (confirmed) return toast.error('Bảng đã được xác nhận');
@@ -130,7 +131,19 @@ export const DrawPage = () => {
           >
             <Shuffle className="size-4" /> Bốc thăm ngẫu nhiên
           </button>
-          {!confirmed && (
+          {confirmed ? (
+            <>
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-400">
+                <Lock className="size-4" /> Đã khoá chia bảng
+              </div>
+              <button
+                onClick={() => setConfirmed(false)}
+                className="flex items-center gap-2 rounded-xl border border-border bg-muted/50 px-4 py-2 text-sm font-medium text-foreground hover:bg-muted cursor-pointer transition-colors"
+              >
+                Mở lại để chỉnh
+              </button>
+            </>
+          ) : (
             <button
               onClick={confirmDraw}
               disabled={bulkAssignMutation.isPending}
@@ -138,11 +151,6 @@ export const DrawPage = () => {
             >
               <Check className="size-4" /> {bulkAssignMutation.isPending ? 'Đang lưu...' : 'Xác nhận chia bảng'}
             </button>
-          )}
-          {confirmed && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-400">
-              <Check className="size-4" /> Đã xác nhận
-            </div>
           )}
         </div>
       </div>

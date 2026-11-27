@@ -209,12 +209,14 @@ export const BracketPage = () => {
 
   const { qf, sf, gf, rounds } = parseBracketRounds(data);
 
-  // Pad arrays đến đúng số lượng slot
-  const qfSlots = [...qf];
-  while (qfSlots.length < 4) qfSlots.push(null as any);
-  const sfSlots = [...sf];
-  while (sfSlots.length < 2) sfSlots.push(null as any);
-  const gfSlot = gf[0] ?? null;
+  // Giữ vị trí do API gán để trận mới lấp đúng ô trống, không làm các trận cũ đổi chỗ.
+  const slotsFor = (matches: BracketMatch[], count: number) =>
+    Array.from({ length: count }, (_, position) =>
+      matches.find((match) => match.position === position) ?? null
+    );
+  const qfSlots = slotsFor(qf, 4);
+  const sfSlots = slotsFor(sf, 2);
+  const gfSlot = slotsFor(gf, 1)[0];
 
   const canvasH = CANVAS_H();
 
