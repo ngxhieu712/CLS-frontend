@@ -138,7 +138,7 @@ export const HomePage = () => {
       <SectionHead
         id="groups-title"
         title="Vòng bảng"
-        subtitle={tournament ? `${tournament.advanceCount} đội đầu mỗi bảng vào Playoff` : ''}
+        subtitle={tournament ? `${2} đội đầu mỗi bảng vào Playoff` : ''}
         link={{ to: '/groups', label: 'Xem đầy đủ' }}
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -147,7 +147,7 @@ export const HomePage = () => {
             key={group._id}
             groupId={group._id}
             groupName={group.name}
-            advanceCount={tournament?.advanceCount}
+            advanceCount={2}
           />
         ))}
       </div>
