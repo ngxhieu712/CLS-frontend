@@ -73,7 +73,7 @@ export const AuthLayout = () => {
         </section>
       </div>
 
-      <p className="footer-note">© 2025 Champion League System <span>•</span> Nền tảng quản lý giải đấu chuyên nghiệp</p>
+      <p className="footer-note">© 2026 Champion League System <span>•</span> Nền tảng quản lý giải đấu chuyên nghiệp</p>
     </main>
   );
 };
